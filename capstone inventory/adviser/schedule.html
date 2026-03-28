@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule - CapstoneSync</title>
+    <style>
+        :root {
+            --primary: #800000;
+            --primary-dark: #600000;
+            --primary-light: #9a2a2a;
+            --secondary: #D4AF37;
+            --bg-light: #F9FAFB;
+            --card-white: #FFFFFF;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --border: #E5E7EB;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-light); color: var(--text-dark); line-height: 1.5; }
+
+        /* Dashboard Layout */
+        .dashboard-wrapper { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary) 100%);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+            z-index: 100;
+        }
+        .sidebar-header { padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header h2 { color: white; font-size: 1.5rem; font-weight: 700; }
+        .sidebar-header span { color: var(--secondary); }
+        .sidebar-header p { font-size: 0.75rem; color: rgba(255,255,255,0.7); margin-top: 0.25rem; }
+        .user-badge {
+            margin-top: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            background: rgba(212,175,55,0.2);
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--secondary);
+            display: inline-block;
+        }
+        .sidebar-nav { padding: 1rem 0; }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+        }
+        .sidebar-nav a i { width: 1.25rem; }
+        .sidebar-nav a:hover, .sidebar-nav a.active {
+            background: rgba(255,255,255,0.1);
+            border-left-color: var(--secondary);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content { flex: 1; margin-left: 280px; padding: 1.5rem 2rem 2rem; }
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .page-title h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .page-title p { color: var(--text-light); font-size: 0.875rem; margin-top: 0.25rem; }
+        .user-area { display: flex; gap: 1rem; align-items: center; }
+        .notif-icon, .profile-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+        }
+        .badge-icon {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: var(--card-white);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        .stat-card h3 { font-size: 0.875rem; color: var(--text-light); margin-bottom: 0.5rem; }
+        .stat-card h2 { font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; font-weight: 800; }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-bar select, .filter-bar input {
+            padding: 0.625rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-family: inherit;
+            font-size: 0.875rem;
+            background: white;
+        }
+
+        /* Calendar */
+        .calendar-container {
+            background: white;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: #F9FAFB;
+            border-bottom: 1px solid var(--border);
+        }
+        .calendar-nav button {
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            color: var(--primary);
+            transition: var(--transition);
+        }
+        .calendar-nav button:hover { color: var(--primary-dark); }
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            background: #F9FAFB;
+            border-bottom: 1px solid var(--border);
+        }
+        .calendar-weekday {
+            padding: 0.75rem;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+        }
+        .calendar-day {
+            min-height: 100px;
+            padding: 0.5rem;
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .calendar-day:hover { background: #F9FAFB; }
+        .calendar-day.other-month { background: #F9FAFB; color: var(--text-light); }
+        .calendar-day.today { background: rgba(212,175,55,0.1); border: 1px solid var(--secondary); }
+        .day-number {
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+        .event-indicator {
+            font-size: 0.7rem;
+            padding: 0.125rem 0.25rem;
+            background: var(--primary);
+            color: white;
+            border-radius: 0.25rem;
+            margin-top: 0.25rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .event-indicator.consultation { background: var(--primary); }
+        .event-indicator.defense { background: var(--danger); }
+        .event-indicator.meeting { background: var(--success); }
+
+        /* Table Container */
+        .table-container {
+            background: white;
+            border-radius: 1rem;
+            overflow-x: auto;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: #F9FAFB; font-weight: 600; font-size: 0.875rem; }
+
+        /* Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-scheduled { background: #DBEAFE; color: #1E40AF; }
+        .status-completed { background: #D1FAE5; color: #065F46; }
+        .status-cancelled { background: #FEE2E2; color: #DC2626; }
+        .dept-badge {
+            background: var(--accent);
+            color: var(--primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-family: inherit;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn.small { padding: 0.375rem 0.75rem; font-size: 0.75rem; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(4px);
+        }
+        .modal.show { display: flex; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-header { padding: 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h3 { font-size: 1.125rem; font-weight: 600; }
+        .modal-body { padding: 1rem; }
+        .modal-footer { padding: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 0.5rem; }
+        .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-light); }
+
+        /* Form */
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.875rem; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.625rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-family: inherit;
+            font-size: 0.875rem;
+        }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 1rem; }
+            .filter-bar { flex-direction: column; }
+            .filter-bar select, .filter-bar input, .filter-bar .btn { width: 100%; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Capstone<span>Sync</span></h2>
+                <p>Adviser & Panel Portal</p>
+                <div class="user-badge">IT Department</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="../adviser/dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="../adviser/groups.html"><i class="fas fa-users"></i> My Groups</a>
+                <a href="../adviser/submissions.html"><i class="fas fa-check-double"></i> Submissions Review</a>
+                <a href="../adviser/progress.html"><i class="fas fa-chart-line"></i> Progress Monitoring</a>
+                <a href="../adviser/title-approval.html"><i class="fas fa-file-signature"></i> Title Approval</a>
+                <a href="../adviser/evaluations.html"><i class="fas fa-star"></i> Evaluations</a>
+                <a href="../adviser/schedule.html" class="active"><i class="fas fa-calendar"></i> Schedule</a>
+                <a href="../adviser/reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
+                <a href="../adviser/notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="../adviser/profile.html"><i class="fas fa-user"></i> Profile</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-nav">
+                <div class="page-title">
+                    <h1>Schedule & Appointments</h1>
+                    <p>Manage consultations, defenses, and meetings</p>
+                </div>
+                <div class="user-area">
+                    <div class="notif-icon">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge-icon">3</span>
+                    </div>
+                    <div class="profile-icon">
+                        <i class="fas fa-user-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3><i class="fas fa-calendar-week"></i> This Week</h3>
+                    <h2>8</h2>
+                    <p>Appointments</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-comments"></i> Consultations</h3>
+                    <h2>5</h2>
+                    <p>Scheduled</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-gavel"></i> Defenses</h3>
+                    <h2>2</h2>
+                    <p>Upcoming</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-users"></i> Meetings</h3>
+                    <h2>3</h2>
+                    <p>Faculty & Panels</p>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-bar">
+                <select id="monthFilter" onchange="changeMonth(this.value)">
+                    <option value="3">March 2026</option>
+                    <option value="4">April 2026</option>
+                    <option value="5">May 2026</option>
+                </select>
+                <select id="deptFilter">
+                    <option value="IT">IT Department</option>
+                </select>
+                <button class="btn btn-primary" onclick="showModal('scheduleModal')">
+                    <i class="fas fa-plus"></i> Schedule Appointment
+                </button>
+                <button class="btn btn-outline" onclick="syncCalendar()">
+                    <i class="fab fa-google"></i> Sync with Google Calendar
+                </button>
+            </div>
+
+            <!-- Calendar View -->
+            <div class="calendar-container">
+                <div class="calendar-header">
+                    <h3 id="currentMonth">March 2026</h3>
+                    <div class="calendar-nav">
+                        <button onclick="prevMonth()"><i class="fas fa-chevron-left"></i></button>
+                        <button onclick="nextMonth()"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                <div class="calendar-weekdays" id="calendarWeekdays"></div>
+                <div class="calendar-days" id="calendarDays"></div>
+            </div>
+
+            <!-- Upcoming Appointments Table -->
+            <div class="table-container">
+                <div style="padding: 1rem; border-bottom: 1px solid var(--border);">
+                    <h3 style="font-size: 1rem;"><i class="fas fa-list"></i> Upcoming Appointments</h3>
+                </div>
+                <table id="appointmentsTable">
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Type</th>
+                            <th>Group/Student</th>
+                            <th>Department</th>
+                            <th>Topic</th>
+                            <th>Location</th>
+                            <th>Actions</th>
+                        </thead>
+                    <tbody id="appointmentsTableBody">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Schedule Modal -->
+    <div id="scheduleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Schedule New Appointment</h3>
+                <button class="close-modal" onclick="closeModal('scheduleModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Appointment Type</label>
+                    <select id="appointmentType">
+                        <option value="consultation">Consultation</option>
+                        <option value="defense">Defense</option>
+                        <option value="meeting">Group Meeting</option>
+                        <option value="panel">Panel Meeting</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Group/Student</label>
+                    <select id="appointmentGroup">
+                        <option value="A1">IT-2024-01 - AI-Powered Learning System</option>
+                        <option value="B2">IT-2024-02 - Capstone Submission Platform</option>
+                        <option value="C3">IT-2024-03 - Campus Safety Tracker</option>
+                        <option value="D4">IT-2024-04 - Smart Inventory Assistant</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="appointmentDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Time</label>
+                        <input type="time" id="appointmentTime">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Duration</label>
+                    <select id="appointmentDuration">
+                        <option value="30">30 minutes</option>
+                        <option value="60">1 hour</option>
+                        <option value="90">1.5 hours</option>
+                        <option value="120">2 hours</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="appointmentLocation" placeholder="Room number or virtual link">
+                </div>
+                <div class="form-group">
+                    <label>Agenda/Topic</label>
+                    <textarea id="appointmentAgenda" rows="3" placeholder="What will be discussed?"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox">
+                        <input type="checkbox" id="sendReminder" checked>
+                        <span>Send email reminder to participants</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="scheduleAppointment()">Schedule</button>
+                <button class="btn btn-outline" onclick="closeModal('scheduleModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Calendar Data
+        let currentYear = 2026;
+        let currentMonth = 2; // 0-indexed, 2 = March
+
+        // Appointments Data
+        const appointments = [
+            { id: 1, date: '2026-03-28', time: '09:00', type: 'consultation', typeLabel: 'Consultation', group: 'IT-2024-01', groupName: 'AI-Powered Learning System', dept: 'IT', topic: 'Chapter 3 Review', location: 'Room 301', status: 'scheduled' },
+            { id: 2, date: '2026-03-29', time: '13:30', type: 'consultation', typeLabel: 'Consultation', group: 'IT-2024-02', groupName: 'Capstone Submission Platform', dept: 'IT', topic: 'Proposal Refinement', location: 'Consult Room B', status: 'scheduled' },
+            { id: 3, date: '2026-03-30', time: '10:00', type: 'meeting', typeLabel: 'Meeting', group: 'IT Faculty', groupName: 'IT Capstone Coordination', dept: 'IT', topic: 'Adviser Sync Meeting', location: 'Conference Room', status: 'scheduled' },
+            { id: 4, date: '2026-04-03', time: '09:00', type: 'defense', typeLabel: 'Defense', group: 'IT-2024-03', groupName: 'Campus Safety Tracker', dept: 'IT', topic: 'Proposal Defense', location: 'Auditorium', status: 'scheduled' },
+            { id: 5, date: '2026-04-05', time: '13:00', type: 'defense', typeLabel: 'Defense', group: 'IT-2024-04', groupName: 'Smart Inventory Assistant', dept: 'IT', topic: 'Final Defense', location: 'Virtual (Zoom)', status: 'scheduled' }
+        ];
+
+        const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderCalendar();
+            renderAppointmentsTable();
+            initializeFilters();
+        });
+
+        function renderCalendar() {
+            const firstDay = new Date(currentYear, currentMonth, 1);
+            const lastDay = new Date(currentYear, currentMonth + 1, 0);
+            const startDate = new Date(firstDay);
+            startDate.setDate(firstDay.getDate() - firstDay.getDay());
+
+            document.getElementById('currentMonth').textContent = `${monthNames[currentMonth]} ${currentYear}`;
+
+            // Render weekdays
+            const weekdaysHtml = weekdayNames.map(day => `<div class="calendar-weekday">${day}</div>`).join('');
+            document.getElementById('calendarWeekdays').innerHTML = weekdaysHtml;
+
+            // Render days
+            let daysHtml = '';
+            const today = new Date();
+            const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+            for (let i = 0; i < 42; i++) {
+                const currentDate = new Date(startDate);
+                currentDate.setDate(startDate.getDate() + i);
+                const dateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(currentDate.getDate()).padStart(2, '0')}`;
+                const isCurrentMonth = currentDate.getMonth() === currentMonth;
+                const isToday = dateStr === todayStr;
+
+                const dayEvents = appointments.filter(a => a.date === dateStr);
+                const eventsHtml = dayEvents.map(event => 
+                    `<div class="event-indicator ${event.type}">${event.typeLabel}: ${event.group}</div>`
+                ).join('');
+
+                daysHtml += `
+                    <div class="calendar-day ${!isCurrentMonth ? 'other-month' : ''} ${isToday ? 'today' : ''}" onclick="selectDate('${dateStr}')">
+                        <div class="day-number">${currentDate.getDate()}</div>
+                        ${eventsHtml}
+                    </div>
+                `;
+            }
+            document.getElementById('calendarDays').innerHTML = daysHtml;
+        }
+
+        function renderAppointmentsTable() {
+            const dept = document.getElementById('deptFilter')?.value || 'all';
+            const filtered = appointments.filter(a => dept === 'all' || a.dept === dept);
+
+            const tbody = document.getElementById('appointmentsTableBody');
+            if (!tbody) return;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 3rem;">No upcoming appointments</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(app => `
+                <tr>
+                    <td><strong>${formatDate(app.date)}</strong><br>${app.time}</td>
+                    <td><span class="status-badge status-scheduled">${app.typeLabel}</span></td>
+                    <td><strong>${escapeHtml(app.group)}</strong><br><small>${escapeHtml(app.groupName)}</small></td>
+                    <td><span class="dept-badge">${escapeHtml(app.dept)}</span></td>
+                    <td>${escapeHtml(app.topic)}</td>
+                    <td>${escapeHtml(app.location)}</td>
+                    <td>
+                        <button class="btn btn-outline small" onclick="joinAppointment(${app.id})">
+                            <i class="fas fa-video"></i> Join
+                        </button>
+                        <button class="btn btn-danger small" onclick="cancelAppointment(${app.id})">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function initializeFilters() {
+            const deptFilter = document.getElementById('deptFilter');
+            if (deptFilter) {
+                deptFilter.addEventListener('change', renderAppointmentsTable);
+            }
+        }
+
+        function changeMonth(value) {
+            currentMonth = parseInt(value);
+            renderCalendar();
+        }
+
+        function prevMonth() {
+            currentMonth--;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            currentMonth++;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            renderCalendar();
+        }
+
+        function selectDate(dateStr) {
+            document.getElementById('appointmentDate').value = dateStr;
+            showModal('scheduleModal');
+        }
+
+        function scheduleAppointment() {
+            const type = document.getElementById('appointmentType').value;
+            const typeLabels = { consultation: 'Consultation', defense: 'Defense', meeting: 'Meeting', panel: 'Panel Meeting' };
+            const date = document.getElementById('appointmentDate').value;
+            const time = document.getElementById('appointmentTime').value;
+            const groupSelect = document.getElementById('appointmentGroup');
+            const groupValue = groupSelect.value;
+            const groupText = groupSelect.options[groupSelect.selectedIndex].text;
+            const location = document.getElementById('appointmentLocation').value;
+            const agenda = document.getElementById('appointmentAgenda').value;
+
+            if (!date || !time) {
+                showNotification('Please select date and time', 'error');
+                return;
+            }
+
+            const newAppointment = {
+                id: appointments.length + 1,
+                date: date,
+                time: time,
+                type: type,
+                typeLabel: typeLabels[type],
+                group: groupValue,
+                groupName: groupText.split(' - ')[1] || groupText,
+                dept: 'IT',
+                topic: agenda || 'Scheduled meeting',
+                location: location || 'TBD',
+                status: 'scheduled'
+            };
+
+            appointments.push(newAppointment);
+            renderCalendar();
+            renderAppointmentsTable();
+            closeModal('scheduleModal');
+            showNotification(`Appointment scheduled for ${formatDate(date)} at ${time}`, 'success');
+        }
+
+        function joinAppointment(id) {
+            const app = appointments.find(a => a.id === id);
+            if (app) {
+                showNotification(`Joining ${app.typeLabel} for ${app.group}`, 'info');
+            }
+        }
+
+        function cancelAppointment(id) {
+            if (confirm('Are you sure you want to cancel this appointment?')) {
+                const index = appointments.findIndex(a => a.id === id);
+                if (index !== -1) {
+                    appointments.splice(index, 1);
+                    renderCalendar();
+                    renderAppointmentsTable();
+                    showNotification('Appointment cancelled', 'success');
+                }
+            }
+        }
+
+        function syncCalendar() {
+            showNotification('Syncing with Google Calendar...', 'info');
+            setTimeout(() => {
+                showNotification('Calendar synced successfully', 'success');
+            }, 1500);
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return `${monthNames[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+        }
+
+        function showModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 1rem;
+                background: white;
+                border-radius: 0.5rem;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                z-index: 3000;
+                border-left: 4px solid ${type === 'success' ? '#10B981' : type === 'error' ? '#EF4444' : '#800000'};
+                animation: slideInRight 0.3s ease;
+            `;
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}" 
+                       style="color: ${type === 'success' ? '#10B981' : type === 'error' ? '#EF4444' : '#800000'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        }
+    </script>
+    <script src="workspace-mode.js"></script>
+</body>
+</html>

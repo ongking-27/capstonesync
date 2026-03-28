@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluations - CapstoneSync</title>
+    <style>
+        :root {
+            --primary: #800000;
+            --primary-dark: #600000;
+            --primary-light: #9a2a2a;
+            --secondary: #D4AF37;
+            --secondary-dark: #b8941e;
+            --bg-light: #F9FAFB;
+            --card-white: #FFFFFF;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #3B82F6;
+            --border: #E5E7EB;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-light); color: var(--text-dark); line-height: 1.5; }
+
+        /* Dashboard Layout */
+        .dashboard-wrapper { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary) 100%);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+            z-index: 100;
+        }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
+        .sidebar-header { padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header h2 { color: white; font-size: 1.5rem; font-weight: 700; }
+        .sidebar-header span { color: var(--secondary); }
+        .sidebar-header p { font-size: 0.75rem; color: rgba(255,255,255,0.7); margin-top: 0.25rem; }
+        .user-badge {
+            margin-top: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            background: rgba(212,175,55,0.2);
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--secondary);
+            display: inline-block;
+            backdrop-filter: blur(4px);
+        }
+        .sidebar-nav { padding: 1rem 0; }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+            margin: 0.25rem 0;
+        }
+        .sidebar-nav a i { width: 1.25rem; font-size: 1.1rem; }
+        .sidebar-nav a:hover, .sidebar-nav a.active {
+            background: rgba(255,255,255,0.1);
+            border-left-color: var(--secondary);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content { flex: 1; margin-left: 280px; padding: 1.5rem 2rem 2rem; }
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .page-title h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .page-title p { color: var(--text-light); font-size: 0.875rem; margin-top: 0.25rem; }
+        .user-area { display: flex; gap: 1rem; align-items: center; }
+        .notif-icon, .profile-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+        }
+        .notif-icon:hover, .profile-icon:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .badge-icon {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: var(--card-white);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        .stat-card h3 { font-size: 0.875rem; color: var(--text-light); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+        .stat-card h2 { font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; font-weight: 800; }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-bar select, .filter-bar input {
+            padding: 0.625rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-family: inherit;
+            font-size: 0.875rem;
+            background: white;
+            transition: var(--transition);
+        }
+        .filter-bar select:focus, .filter-bar input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(128,0,0,0.1);
+        }
+
+        /* Table Container */
+        .table-container {
+            background: white;
+            border-radius: 1rem;
+            overflow-x: auto;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: #F9FAFB; font-weight: 600; font-size: 0.875rem; }
+        tr:hover { background: #F9FAFB; }
+
+        /* Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-pending { background: #FEF3C7; color: #D97706; }
+        .status-approved { background: #D1FAE5; color: #065F46; }
+        .status-revise { background: #FEE2E2; color: #DC2626; }
+        .status-scheduled { background: #DBEAFE; color: #1E40AF; }
+        .dept-badge {
+            background: var(--accent);
+            color: var(--primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-family: inherit;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; transform: translateY(-1px); }
+        .btn-success { background: var(--success); color: white; }
+        .btn.small { padding: 0.375rem 0.75rem; font-size: 0.75rem; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(4px);
+        }
+        .modal.show { display: flex; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-content {
+            background: white;
+            border-radius: 1.25rem;
+            max-width: 750px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+            box-shadow: var(--shadow-xl);
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-header { 
+            padding: 1rem 1.25rem; 
+            border-bottom: 1px solid var(--border); 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            background: linear-gradient(135deg, #F9FAFB, #FFFFFF);
+        }
+        .modal-header h3 { font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+        .modal-body { padding: 1.25rem; }
+        .modal-footer { 
+            padding: 1rem 1.25rem; 
+            border-top: 1px solid var(--border); 
+            display: flex; 
+            justify-content: flex-end; 
+            gap: 0.75rem;
+            background: #F9FAFB;
+        }
+        .close-modal { 
+            background: none; 
+            border: none; 
+            font-size: 1.5rem; 
+            cursor: pointer; 
+            color: var(--text-light);
+            transition: var(--transition);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        .close-modal:hover { background: var(--danger); color: white; }
+
+        /* Form */
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.875rem; color: var(--text-dark); }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            font-family: inherit;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(128,0,0,0.1);
+        }
+        .checkbox { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+
+        .score-input-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+        .score-input-group input[type="range"] { flex: 1; }
+        .score-input-group input[type="number"] { width: 80px; text-align: center; }
+
+        /* Rubric Grid */
+        .rubric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .rubric-card {
+            background: #F9FAFB;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+        .rubric-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--primary); }
+        .rubric-card h4 { color: var(--primary); margin-bottom: 0.5rem; font-size: 0.875rem; display: flex; align-items: center; gap: 0.5rem; }
+        .rubric-card p { font-size: 0.75rem; color: var(--text-light); margin: 0.25rem 0; }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.25rem;
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow-lg);
+            z-index: 3000;
+            border-left: 4px solid var(--primary);
+            animation: slideInRight 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Score Display */
+        .score-total {
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 1rem; }
+            .filter-bar { flex-direction: column; }
+            .filter-bar select, .filter-bar input, .filter-bar .btn { width: 100%; }
+            th, td { padding: 0.75rem; }
+            .rubric-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Capstone<span>Sync</span></h2>
+                <p>Adviser & Panel Portal</p>
+                <div class="user-badge">IT Department</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="../adviser/dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="../adviser/groups.html"><i class="fas fa-users"></i> My Groups</a>
+                <a href="../adviser/submissions.html"><i class="fas fa-check-double"></i> Submissions Review</a>
+                <a href="../adviser/progress.html"><i class="fas fa-chart-line"></i> Progress Monitoring</a>
+                <a href="../adviser/title-approval.html"><i class="fas fa-file-signature"></i> Title Approval</a>
+                <a href="../adviser/evaluations.html" class="active"><i class="fas fa-star"></i> Evaluations</a>
+                <a href="../adviser/schedule.html"><i class="fas fa-calendar"></i> Schedule</a>
+                <a href="../adviser/reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
+                <a href="../adviser/notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="../adviser/profile.html"><i class="fas fa-user"></i> Profile</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-nav">
+                <div class="page-title">
+                    <h1>Student Evaluations</h1>
+                    <p>Conduct and manage student performance evaluations</p>
+                </div>
+                <div class="user-area">
+                    <div class="notif-icon" onclick="window.location.href='../adviser/notifications.html'">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge-icon">2</span>
+                    </div>
+                    <div class="profile-icon" onclick="window.location.href='../adviser/profile.html'">
+                        <i class="fas fa-user-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3><i class="fas fa-clock"></i> Pending Evaluations</h3>
+                    <h2 id="pendingCount">4</h2>
+                    <p>Need your input</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-check-circle"></i> Completed</h3>
+                    <h2 id="completedCount">12</h2>
+                    <p>This semester</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-calendar"></i> Upcoming Defenses</h3>
+                    <h2 id="upcomingCount">3</h2>
+                    <p>Next 30 days</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-chart-line"></i> Average Score</h3>
+                    <h2 id="avgScore">87%</h2>
+                    <p>Above target</p>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-bar">
+                <select id="deptFilter">
+                    <option value="IT">IT Department</option>
+                </select>
+                <select id="typeFilter">
+                    <option value="all">All Evaluation Types</option>
+                    <option value="Proposal Defense">Proposal Defense</option>
+                    <option value="Midterm Evaluation">Midterm Evaluation</option>
+                    <option value="Final Defense">Final Defense</option>
+                    <option value="Adviser Assessment">Adviser Assessment</option>
+                </select>
+                <select id="statusFilter">
+                    <option value="all">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="completed">Completed</option>
+                    <option value="scheduled">Scheduled</option>
+                </select>
+                <button class="btn btn-primary" onclick="showModal('evaluationFormModal')">
+                    <i class="fas fa-plus"></i> New Evaluation
+                </button>
+                <button class="btn btn-outline" onclick="exportEvaluationsData()">
+                    <i class="fas fa-download"></i> Export
+                </button>
+            </div>
+
+            <!-- Evaluations Table -->
+            <div class="table-container">
+                <div style="padding: 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="font-size: 1rem;"><i class="fas fa-star"></i> Evaluation Queue</h3>
+                    <span class="status-badge status-warning" id="evalCount">4 Total</span>
+                </div>
+                <table id="evaluationsTable">
+                    <thead>
+                        <tr>
+                            <th>Group</th>
+                            <th>Department</th>
+                            <th>Evaluation Type</th>
+                            <th>Schedule Date</th>
+                            <th>Status</th>
+                            <th>Score</th>
+                            <th style="width: 140px;">Actions</th>
+                        </thead>
+                        <tbody id="evaluationsTableBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination" id="pagination"></div>
+
+                <!-- Rubric Guidelines -->
+                <div class="table-container">
+                    <div style="padding: 1rem; border-bottom: 1px solid var(--border);">
+                        <h3 style="font-size: 1rem;"><i class="fas fa-clipboard-list"></i> Evaluation Rubric Guidelines</h3>
+                    </div>
+                    <div style="padding: 1rem;">
+                        <div class="rubric-grid">
+                            <div class="rubric-card">
+                                <h4><i class="fas fa-file-alt"></i> Proposal Defense (40%)</h4>
+                                <p>Research Problem: <strong>10%</strong></p>
+                                <p>Methodology: <strong>15%</strong></p>
+                                <p>Significance: <strong>10%</strong></p>
+                                <p>Presentation: <strong>5%</strong></p>
+                            </div>
+                            <div class="rubric-card">
+                                <h4><i class="fas fa-chart-line"></i> Midterm Evaluation (30%)</h4>
+                                <p>Progress: <strong>15%</strong></p>
+                                <p>Quality of Work: <strong>10%</strong></p>
+                                <p>Timeliness: <strong>5%</strong></p>
+                            </div>
+                            <div class="rubric-card">
+                                <h4><i class="fas fa-graduation-cap"></i> Final Defense (30%)</h4>
+                                <p>Results & Analysis: <strong>15%</strong></p>
+                                <p>Conclusions: <strong>10%</strong></p>
+                                <p>Q&A Performance: <strong>5%</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Evaluation Form Modal -->
+    <div id="evaluationFormModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-star"></i> Evaluation Form</h3>
+                <button class="close-modal" onclick="closeModal('evaluationFormModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="evaluationInfo" class="form-group" style="background: #F9FAFB; padding: 1rem; border-radius: 0.75rem; border-left: 4px solid var(--primary);">
+                    <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+                        <div><strong><i class="fas fa-users"></i> Group:</strong> <span id="evalGroup">IT-2024-01</span></div>
+                        <span class="dept-badge" id="evalDeptBadge">IT</span>
+                    </div>
+                    <div style="margin-top: 0.5rem;"><strong><i class="fas fa-project-diagram"></i> Project:</strong> <span id="evalProject">AI-Powered Learning System</span></div>
+                    <div style="margin-top: 0.5rem;"><strong><i class="fas fa-tag"></i> Evaluation Type:</strong> <span id="evalType">Proposal Defense</span></div>
+                    <div style="margin-top: 0.5rem;"><strong><i class="fas fa-calendar"></i> Schedule Date:</strong> <span id="evalDate">Mar 28, 2026</span></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Research Problem & Objectives (10 points)</label>
+                    <div class="score-input-group">
+                        <input type="range" min="0" max="10" step="0.5" value="8" onchange="updateScore(this, 'score1')" id="range1">
+                        <input type="number" id="score1" class="score-input" value="8" step="0.5" onchange="updateRange(this, 'range1')">
+                    </div>
+                    <textarea id="comment1" rows="2" placeholder="Comments on research problem and objectives..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Methodology & Approach (15 points)</label>
+                    <div class="score-input-group">
+                        <input type="range" id="range2" min="0" max="15" step="0.5" value="12" onchange="updateScore(this, 'score2')">
+                        <input type="number" id="score2" class="score-input" value="12" step="0.5" onchange="updateRange(this, 'range2')">
+                    </div>
+                    <textarea id="comment2" rows="2" placeholder="Comments on methodology and approach..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Significance & Impact (10 points)</label>
+                    <div class="score-input-group">
+                        <input type="range" id="range3" min="0" max="10" step="0.5" value="8" onchange="updateScore(this, 'score3')">
+                        <input type="number" id="score3" class="score-input" value="8" step="0.5" onchange="updateRange(this, 'range3')">
+                    </div>
+                    <textarea id="comment3" rows="2" placeholder="Comments on significance and impact..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Presentation & Clarity (5 points)</label>
+                    <div class="score-input-group">
+                        <input type="range" id="range4" min="0" max="5" step="0.5" value="4" onchange="updateScore(this, 'score4')">
+                        <input type="number" id="score4" class="score-input" value="4" step="0.5" onchange="updateRange(this, 'range4')">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Overall Recommendation</label>
+                    <select id="recommendation">
+                        <option value="pass">✅ Pass - Proceed to Development</option>
+                        <option value="conditional">🔄 Conditional Pass - Minor Revisions Required</option>
+                        <option value="revise">📝 Revise and Resubmit</option>
+                        <option value="fail">❌ Fail</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox">
+                        <input type="checkbox" id="notifyStudent" checked>
+                        <span>Notify students of evaluation results via email</span>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label>Attach Supporting File (Optional)</label>
+                    <input type="file" id="evalAttachment">
+                    <small style="color: var(--text-light);">Upload rubric sheet or additional notes (PDF, DOC, max 10MB)</small>
+                </div>
+
+                <div class="form-group">
+                    <div style="background: #F9FAFB; padding: 0.75rem; border-radius: 0.5rem; text-align: center;">
+                        <span id="totalScoreDisplay">Total Score: 32/40 (80%)</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="submitEvaluation()"><i class="fas fa-paper-plane"></i> Submit Evaluation</button>
+                <button class="btn btn-outline" onclick="saveEvaluationDraft()"><i class="fas fa-save"></i> Save Draft</button>
+                <button class="btn btn-outline" onclick="closeModal('evaluationFormModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Evaluation Data
+        const evaluations = [
+            { id: 1, group: 'IT-2024-01', groupName: 'AI-Powered Learning System', dept: 'IT', type: 'Proposal Defense', date: 'Mar 28, 2026', status: 'scheduled', statusLabel: 'Scheduled', statusClass: 'status-scheduled', score: '-', comments: '' },
+            { id: 2, group: 'IT-2024-02', groupName: 'Capstone Submission Platform', dept: 'IT', type: 'Midterm Evaluation', date: 'Mar 25, 2026', status: 'completed', statusLabel: 'Completed', statusClass: 'status-approved', score: '85%', comments: 'Good progress, but testing evidence still needs refinement.' },
+            { id: 3, group: 'IT-2024-03', groupName: 'Campus Safety Tracker', dept: 'IT', type: 'Final Defense', date: 'Apr 5, 2026', status: 'scheduled', statusLabel: 'Scheduled', statusClass: 'status-scheduled', score: '-', comments: '' },
+            { id: 4, group: 'IT-2024-04', groupName: 'Smart Inventory Assistant', dept: 'IT', type: 'Adviser Assessment', date: 'Mar 30, 2026', status: 'pending', statusLabel: 'Pending', statusClass: 'status-pending', score: '-', comments: '' }
+        ];
+
+        let currentPage = 1;
+        const itemsPerPage = 5;
+        let currentEvaluation = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderEvaluationsTable();
+            initializeFilters();
+            updateStats();
+        });
+
+        function renderEvaluationsTable() {
+            const dept = document.getElementById('deptFilter')?.value || 'all';
+            const type = document.getElementById('typeFilter')?.value || 'all';
+            const status = document.getElementById('statusFilter')?.value || 'all';
+
+            const filtered = evaluations.filter(e => {
+                const deptMatch = dept === 'all' || e.dept === dept;
+                const typeMatch = type === 'all' || e.type === type;
+                const statusMatch = status === 'all' || e.status === status;
+                return deptMatch && typeMatch && statusMatch;
+            });
+
+            const totalPages = Math.ceil(filtered.length / itemsPerPage);
+            const start = (currentPage - 1) * itemsPerPage;
+            const paginated = filtered.slice(start, start + itemsPerPage);
+
+            const tbody = document.getElementById('evaluationsTableBody');
+            if (!tbody) return;
+
+            if (paginated.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 3rem;">
+                            <i class="fas fa-clipboard-list" style="font-size: 3rem; color: var(--text-light); margin-bottom: 1rem; display: block;"></i>
+                            <h3>No evaluations found</h3>
+                            <p style="color: var(--text-light); margin-top: 0.5rem;">Try adjusting your filters or create a new evaluation</p>
+                            <button class="btn btn-primary" style="margin-top: 1rem;" onclick="showModal('evaluationFormModal')">New Evaluation</button>
+                        </td>
+                    </tr>
+                `;
+                document.getElementById('pagination').innerHTML = '';
+                document.getElementById('evalCount').textContent = '0 Total';
+                return;
+            }
+
+            tbody.innerHTML = paginated.map(eval => `
+                <tr>
+                    <td>
+                        <strong>${escapeHtml(eval.group)}</strong><br>
+                        <small style="color: var(--text-light);">${escapeHtml(eval.groupName)}</small>
+                    </td>
+                    <td><span class="dept-badge">${escapeHtml(eval.dept)}</span></td>
+                    <td>${escapeHtml(eval.type)}</td>
+                    <td>${escapeHtml(eval.date)}</td>
+                    <td><span class="status-badge ${eval.statusClass}">${escapeHtml(eval.statusLabel)}</span></td>
+                    <td><strong>${escapeHtml(eval.score)}</strong></td>
+                    <td>
+                        <div style="display: flex; gap: 0.5rem;">
+                            ${eval.status !== 'completed' ? `
+                                <button class="btn btn-primary small" onclick="openEvaluation(${eval.id})" title="Conduct Evaluation">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            ` : `
+                                <button class="btn btn-outline small" onclick="viewEvaluationResults(${eval.id})" title="View Results">
+                                    <i class="fas fa-file-alt"></i>
+                                </button>
+                            `}
+                            <button class="btn btn-outline small" onclick="downloadEvaluationReport(${eval.id})" title="Download Report">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+
+            renderPagination(totalPages);
+            document.getElementById('evalCount').textContent = `${filtered.length} Total`;
+        }
+
+        function renderPagination(totalPages) {
+            const paginationDiv = document.getElementById('pagination');
+            if (!paginationDiv || totalPages <= 1) {
+                paginationDiv.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<button class="${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+            }
+            paginationDiv.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            renderEvaluationsTable();
+        }
+
+        function initializeFilters() {
+            const filters = ['deptFilter', 'typeFilter', 'statusFilter'];
+            filters.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('change', () => {
+                        currentPage = 1;
+                        renderEvaluationsTable();
+                    });
+                }
+            });
+        }
+
+        function resetFilters() {
+            document.getElementById('deptFilter').value = 'IT';
+            document.getElementById('typeFilter').value = 'all';
+            document.getElementById('statusFilter').value = 'all';
+            currentPage = 1;
+            renderEvaluationsTable();
+            showNotification('Filters cleared', 'info');
+        }
+
+        function updateStats() {
+            const pending = evaluations.filter(e => e.status === 'pending').length;
+            const completed = evaluations.filter(e => e.status === 'completed').length;
+            const scheduled = evaluations.filter(e => e.status === 'scheduled').length;
+            
+            const completedScores = evaluations.filter(e => e.status === 'completed' && e.score !== '-');
+            const avgScore = completedScores.length > 0 
+                ? Math.round(completedScores.reduce((sum, e) => sum + parseInt(e.score), 0) / completedScores.length) 
+                : 87;
+            
+            document.getElementById('pendingCount').textContent = pending;
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('upcomingCount').textContent = scheduled;
+            document.getElementById('avgScore').textContent = `${avgScore}%`;
+        }
+
+        function updateTotalScore() {
+            const score1 = parseFloat(document.getElementById('score1').value) || 0;
+            const score2 = parseFloat(document.getElementById('score2').value) || 0;
+            const score3 = parseFloat(document.getElementById('score3').value) || 0;
+            const score4 = parseFloat(document.getElementById('score4').value) || 0;
+            const total = score1 + score2 + score3 + score4;
+            const percentage = ((total / 40) * 100).toFixed(1);
+            document.getElementById('totalScoreDisplay').innerHTML = `Total Score: ${total}/40 (${percentage}%)`;
+        }
+
+        function openEvaluation(id) {
+            const evalObj = evaluations.find(e => e.id === id);
+            if (!evalObj) return;
+
+            currentEvaluation = evalObj;
+            document.getElementById('evalGroup').textContent = evalObj.group;
+            document.getElementById('evalProject').textContent = evalObj.groupName;
+            document.getElementById('evalType').textContent = evalObj.type;
+            document.getElementById('evalDate').textContent = evalObj.date;
+            document.getElementById('evalDeptBadge').textContent = evalObj.dept;
+
+            // Reset form
+            document.getElementById('score1').value = 8;
+            document.getElementById('score2').value = 12;
+            document.getElementById('score3').value = 8;
+            document.getElementById('score4').value = 4;
+            document.getElementById('range1').value = 8;
+            document.getElementById('range2').value = 12;
+            document.getElementById('range3').value = 8;
+            document.getElementById('range4').value = 4;
+            document.getElementById('comment1').value = '';
+            document.getElementById('comment2').value = '';
+            document.getElementById('comment3').value = '';
+            document.getElementById('recommendation').value = 'pass';
+            
+            updateTotalScore();
+            showModal('evaluationFormModal');
+        }
+
+        function updateScore(rangeInput, scoreId) {
+            const scoreInput = document.getElementById(scoreId);
+            if (scoreInput) {
+                scoreInput.value = rangeInput.value;
+            }
+            updateTotalScore();
+        }
+
+        function updateRange(numberInput, rangeId) {
+            const rangeInput = document.getElementById(rangeId);
+            if (rangeInput) {
+                rangeInput.value = numberInput.value;
+            }
+            updateTotalScore();
+        }
+
+        function submitEvaluation() {
+            if (!currentEvaluation) return;
+
+            const score1 = parseFloat(document.getElementById('score1').value) || 0;
+            const score2 = parseFloat(document.getElementById('score2').value) || 0;
+            const score3 = parseFloat(document.getElementById('score3').value) || 0;
+            const score4 = parseFloat(document.getElementById('score4').value) || 0;
+            const total = score1 + score2 + score3 + score4;
+            const percentage = ((total / 40) * 100).toFixed(1);
+            const recommendation = document.getElementById('recommendation').options[document.getElementById('recommendation').selectedIndex].text;
+            const comments = [
+                document.getElementById('comment1').value,
+                document.getElementById('comment2').value,
+                document.getElementById('comment3').value
+            ].filter(c => c.trim()).join(' | ');
+
+            currentEvaluation.status = 'completed';
+            currentEvaluation.statusLabel = 'Completed';
+            currentEvaluation.statusClass = 'status-approved';
+            currentEvaluation.score = `${percentage}%`;
+            currentEvaluation.comments = comments;
+
+            updateStats();
+            renderEvaluationsTable();
+            closeModal('evaluationFormModal');
+
+            showNotification(`Evaluation submitted for ${currentEvaluation.group} - Score: ${percentage}% - ${recommendation}`, 'success');
+            currentEvaluation = null;
+        }
+
+        function saveEvaluationDraft() {
+            showNotification('Draft saved successfully', 'success');
+        }
+
+        function viewEvaluationResults(id) {
+            const evalObj = evaluations.find(e => e.id === id);
+            if (evalObj) {
+                showNotification(`Loading evaluation results for ${evalObj.group}`, 'info');
+            }
+        }
+
+        function downloadEvaluationReport(id) {
+            const evalObj = evaluations.find(e => e.id === id);
+            if (evalObj) {
+                showNotification(`Downloading evaluation report for ${evalObj.group}`, 'success');
+            }
+        }
+
+        function exportEvaluationsData() {
+            const filtered = evaluations.filter(e => {
+                const dept = document.getElementById('deptFilter')?.value || 'all';
+                const type = document.getElementById('typeFilter')?.value || 'all';
+                const status = document.getElementById('statusFilter')?.value || 'all';
+                return (dept === 'all' || e.dept === dept) && 
+                       (type === 'all' || e.type === type) && 
+                       (status === 'all' || e.status === status);
+            });
+            
+            let csvData = [['Group', 'Project', 'Department', 'Type', 'Date', 'Status', 'Score']];
+            
+            filtered.forEach(e => {
+                csvData.push([
+                    e.group,
+                    e.groupName,
+                    e.dept,
+                    e.type,
+                    e.date,
+                    e.statusLabel,
+                    e.score
+                ]);
+            });
+            
+            const csvContent = csvData.map(row => row.join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `evaluations_export_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotification('Data exported successfully', 'success');
+        }
+
+        function showModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}" 
+                   style="color: ${type === 'success' ? '#10B981' : type === 'error' ? '#EF4444' : '#800000'}; font-size: 1.1rem;"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(100px)';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                document.querySelectorAll('.modal.show').forEach(modal => {
+                    modal.classList.remove('show');
+                });
+                document.body.style.overflow = '';
+            }
+        });
+    </script>
+    <script src="workspace-mode.js"></script>
+</body>
+</html>

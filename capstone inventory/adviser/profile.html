@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - CapstoneSync</title>
+    <style>
+        :root {
+            --primary: #800000;
+            --primary-dark: #600000;
+            --primary-light: #9a2a2a;
+            --secondary: #D4AF37;
+            --secondary-dark: #b8941e;
+            --accent: #F4E2A1;
+            --bg-light: #F9FAFB;
+            --card-white: #FFFFFF;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #3B82F6;
+            --border: #E5E7EB;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-light); color: var(--text-dark); line-height: 1.5; }
+
+        /* Dashboard Layout */
+        .dashboard-wrapper { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary) 100%);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+            z-index: 100;
+        }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
+        .sidebar-header { padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header h2 { color: white; font-size: 1.5rem; font-weight: 700; }
+        .sidebar-header span { color: var(--secondary); }
+        .sidebar-header p { font-size: 0.75rem; color: rgba(255,255,255,0.7); margin-top: 0.25rem; }
+        .user-badge {
+            margin-top: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            background: rgba(212,175,55,0.2);
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--secondary);
+            display: inline-block;
+            backdrop-filter: blur(4px);
+        }
+        .sidebar-nav { padding: 1rem 0; }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+            margin: 0.25rem 0;
+        }
+        .sidebar-nav a i { width: 1.25rem; font-size: 1.1rem; }
+        .sidebar-nav a:hover, .sidebar-nav a.active {
+            background: rgba(255,255,255,0.1);
+            border-left-color: var(--secondary);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content { flex: 1; margin-left: 280px; padding: 1.5rem 2rem 2rem; }
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .page-title h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .page-title p { color: var(--text-light); font-size: 0.875rem; margin-top: 0.25rem; }
+        .user-area { display: flex; gap: 1rem; align-items: center; }
+        .notif-icon, .profile-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+        }
+        .notif-icon:hover, .profile-icon:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .badge-icon {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Profile Grid */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .profile-card {
+            background: var(--card-white);
+            border-radius: 1.25rem;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            text-align: center;
+            position: relative;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+        }
+        .profile-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        .profile-cover {
+            height: 120px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            position: relative;
+            overflow: hidden;
+        }
+        .profile-cover::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 50%, rgba(255,255,255,0.1) 0%, transparent 70%);
+        }
+        .profile-avatar {
+            margin-top: -60px;
+            position: relative;
+            z-index: 2;
+            cursor: pointer;
+        }
+        .profile-avatar img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: white;
+            border: 4px solid white;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+        }
+        .profile-avatar .avatar-placeholder {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            border: 4px solid white;
+            box-shadow: var(--shadow-lg);
+        }
+        .profile-avatar .avatar-placeholder i {
+            font-size: 4rem;
+            color: white;
+        }
+        .profile-avatar .avatar-overlay {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--primary);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .profile-avatar .avatar-overlay:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+        .profile-avatar .avatar-overlay i {
+            font-size: 0.9rem;
+            color: white;
+        }
+        .profile-name { margin-top: 1rem; padding: 0 1rem; }
+        .profile-name h2 { font-size: 1.35rem; margin-bottom: 0.5rem; font-weight: 700; }
+        .profile-name p { color: var(--text-light); font-size: 0.875rem; }
+        .profile-stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 1rem;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            margin: 1rem 0;
+            background: #F9FAFB;
+        }
+        .profile-stat { text-align: center; }
+        .profile-stat-value { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+        .profile-stat-label { font-size: 0.7rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; }
+        .profile-actions { padding: 1rem; display: flex; gap: 0.75rem; }
+        .profile-actions .btn { flex: 1; }
+
+        /* Info Card */
+        .info-card {
+            background: var(--card-white);
+            border-radius: 1.25rem;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: var(--transition);
+            margin-bottom: 1.5rem;
+        }
+        .info-card:hover { box-shadow: var(--shadow-md); }
+        .info-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(135deg, #F9FAFB, #FFFFFF);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .info-header h3 { font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+        .info-header i { color: var(--primary); font-size: 1.1rem; }
+        .info-badge {
+            background: var(--accent);
+            color: var(--primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .info-body { padding: 1.25rem; }
+        .info-row {
+            display: grid;
+            grid-template-columns: minmax(160px, 200px) minmax(0, 1fr);
+            align-items: start;
+            gap: 0.5rem 1.5rem;
+            padding: 0.9rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-label { 
+            font-weight: 600; 
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .info-label i { color: var(--primary); font-size: 0.875rem; width: 1.25rem; }
+        .info-value {
+            color: var(--text-dark);
+            text-align: left;
+            justify-self: start;
+            word-break: break-word;
+        }
+        .info-value.editable { cursor: pointer; transition: var(--transition); }
+        .info-value.editable:hover { color: var(--primary); text-decoration: underline; }
+
+        /* Stats Grid Small */
+        .stats-grid-small {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+        .stat-small {
+            text-align: center;
+            padding: 1rem 0.5rem;
+            background: #F9FAFB;
+            border-radius: 0.75rem;
+            transition: var(--transition);
+            border: 1px solid var(--border);
+        }
+        .stat-small:hover { transform: translateY(-2px); border-color: var(--primary); }
+        .stat-small-value { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+        .stat-small-label { font-size: 0.7rem; color: var(--text-light); margin-top: 0.25rem; }
+
+        /* Settings Section */
+        .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .setting-item:last-child { border-bottom: none; }
+        .setting-info h4 { font-size: 0.875rem; font-weight: 600; margin-bottom: 0.25rem; }
+        .setting-info p { font-size: 0.75rem; color: var(--text-light); }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+        }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.3s;
+            border-radius: 34px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+        input:checked + .toggle-slider { background-color: var(--primary); }
+        input:checked + .toggle-slider:before { transform: translateX(24px); }
+
+        /* Buttons */
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-family: inherit;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; transform: translateY(-2px); }
+        .btn-danger { background: linear-gradient(135deg, var(--danger), #dc2626); color: white; }
+        .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.75rem; }
+
+        /* Badges */
+        .dept-badge {
+            background: var(--accent);
+            color: var(--primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(4px);
+        }
+        .modal.show { display: flex; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-content {
+            background: white;
+            border-radius: 1.25rem;
+            max-width: 550px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+            box-shadow: var(--shadow-xl);
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-header { 
+            padding: 1.25rem; 
+            border-bottom: 1px solid var(--border); 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            background: linear-gradient(135deg, #F9FAFB, #FFFFFF);
+        }
+        .modal-header h3 { font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+        .modal-body { padding: 1.25rem; }
+        .modal-footer { 
+            padding: 1rem 1.25rem; 
+            border-top: 1px solid var(--border); 
+            display: flex; 
+            justify-content: flex-end; 
+            gap: 0.75rem;
+            background: #F9FAFB;
+        }
+        .close-modal { 
+            background: none; 
+            border: none; 
+            font-size: 1.5rem; 
+            cursor: pointer; 
+            color: var(--text-light);
+            transition: var(--transition);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        .close-modal:hover { background: var(--danger); color: white; }
+
+        /* Form */
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.875rem; color: var(--text-dark); }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            font-family: inherit;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(128,0,0,0.1);
+        }
+        .checkbox { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; margin-bottom: 0.5rem; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+        /* Activity Timeline */
+        .activity-timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        .activity-item {
+            position: relative;
+            padding-bottom: 1.5rem;
+            border-left: 2px solid var(--border);
+            padding-left: 1.5rem;
+        }
+        .activity-item::before {
+            content: '';
+            position: absolute;
+            left: -0.5rem;
+            top: 0;
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 2px solid white;
+        }
+        .activity-date { font-size: 0.7rem; color: var(--text-light); margin-bottom: 0.25rem; }
+        .activity-title { font-weight: 600; font-size: 0.875rem; }
+        .activity-desc { font-size: 0.75rem; color: var(--text-light); }
+
+        /* File Upload */
+        .file-upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: #F9FAFB;
+        }
+        .file-upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(128,0,0,0.02);
+        }
+        .file-upload-area i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        .file-upload-area p {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+        .file-upload-area .file-hint {
+            font-size: 0.7rem;
+            margin-top: 0.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .stats-grid-small { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 1rem; }
+            .profile-grid { grid-template-columns: 1fr; }
+            .stats-grid-small { grid-template-columns: repeat(2, 1fr); }
+            .info-row { grid-template-columns: 1fr; gap: 0.35rem; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Capstone<span>Sync</span></h2>
+                <p>Adviser & Panel Portal</p>
+                <div class="user-badge">IT Department</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="../adviser/dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="../adviser/groups.html"><i class="fas fa-users"></i> My Groups</a>
+                <a href="../adviser/submissions.html"><i class="fas fa-check-double"></i> Submissions Review</a>
+                <a href="../adviser/progress.html"><i class="fas fa-chart-line"></i> Progress Monitoring</a>
+                <a href="../adviser/title-approval.html"><i class="fas fa-file-signature"></i> Title Approval</a>
+                <a href="../adviser/evaluations.html"><i class="fas fa-star"></i> Evaluations</a>
+                <a href="../adviser/schedule.html"><i class="fas fa-calendar"></i> Schedule</a>
+                <a href="../adviser/reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
+                <a href="../adviser/notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="../adviser/profile.html" class="active"><i class="fas fa-user"></i> Profile</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-nav">
+                <div class="page-title">
+                    <h1>My Profile</h1>
+                    <p>Manage your personal and professional information</p>
+                </div>
+                <div class="user-area">
+                    <div class="notif-icon" onclick="window.location.href='../adviser/notifications.html'">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge-icon">3</span>
+                    </div>
+                    <div class="profile-icon" onclick="window.location.href='../adviser/profile.html'">
+                        <i class="fas fa-user-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Grid -->
+            <div class="profile-grid">
+                <!-- Left Column - Profile Card -->
+                <div class="profile-card">
+                    <div class="profile-cover"></div>
+                    <div class="profile-avatar" id="avatarContainer">
+                        <div id="avatarDisplay">
+                            <div class="avatar-placeholder">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                            </div>
+                        </div>
+                        <div class="avatar-overlay" onclick="showModal('uploadPhotoModal')">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                    </div>
+                    <div class="profile-name">
+                        <h2 id="profileName">Dr. Ricardo M. Cruz</h2>
+                        <p><span class="dept-badge">IT Department</span></p>
+                        <p style="margin-top: 0.25rem;">Professor & Thesis Adviser</p>
+                    </div>
+                    <div class="profile-stats">
+                        <div class="profile-stat">
+                            <div class="profile-stat-value">12</div>
+                            <div class="profile-stat-label">Years</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="profile-stat-value">15</div>
+                            <div class="profile-stat-label">Publications</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="profile-stat-value">4.8</div>
+                            <div class="profile-stat-label">Rating</div>
+                        </div>
+                    </div>
+                    <div class="profile-actions">
+                        <button class="btn btn-primary" onclick="showModal('editProfileModal')">
+                            <i class="fas fa-edit"></i> Edit Profile
+                        </button>
+                        <button class="btn btn-outline" onclick="showModal('shareProfileModal')">
+                            <i class="fas fa-share-alt"></i> Share
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Column - Information Cards -->
+                <div>
+                    <!-- Personal Information -->
+                    <div class="info-card">
+                        <div class="info-header">
+                            <h3><i class="fas fa-user-circle"></i> Personal Information</h3>
+                        </div>
+                        <div class="info-body">
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-user"></i> Full Name</span>
+                                <span class="info-value" data-profile-field="name">Dr. Ricardo M. Cruz</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-id-card"></i> Employee ID</span>
+                                <span class="info-value">FAC-001</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-envelope"></i> Email</span>
+                                <span class="info-value" data-profile-field="email">ricardo.cruz@university.edu.ph</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-phone"></i> Contact Number</span>
+                                <span class="info-value" data-profile-field="phone">+63 917 123 4567</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-building"></i> Office Location</span>
+                                <span class="info-value" data-profile-field="office">IT Building, Room 205</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-clock"></i> Consultation Hours</span>
+                                <span class="info-value editable" data-profile-field="hours" onclick="showModal('scheduleModal')">
+                                    Mon/Wed 2:00 PM - 5:00 PM <i class="fas fa-pen" style="font-size: 0.7rem; opacity: 0.6;"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Academic Information -->
+                    <div class="info-card">
+                        <div class="info-header">
+                            <h3><i class="fas fa-graduation-cap"></i> Academic Information</h3>
+                        </div>
+                        <div class="info-body">
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-briefcase"></i> Position</span>
+                                <span class="info-value">Professor IV</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-microchip"></i> Specialization</span>
+                                <span class="info-value">Artificial Intelligence, Machine Learning</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-university"></i> PhD</span>
+                                <span class="info-value">Computer Science, UP Diliman</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-flask"></i> Research Interests</span>
+                                <span class="info-value" data-profile-field="bio">AI in Education, Predictive Analytics, Data Mining</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teaching & Supervision Load -->
+            <div class="info-card" style="margin-bottom: 1.5rem;">
+                <div class="info-header">
+                    <h3><i class="fas fa-chalkboard"></i> Teaching & Supervision Load</h3>
+                    <span class="info-badge"><i class="fas fa-chart-line"></i> Current Semester</span>
+                </div>
+                <div class="info-body">
+                    <div class="stats-grid-small">
+                        <div class="stat-small">
+                            <div class="stat-small-value">12</div>
+                            <div class="stat-small-label">Thesis Advised</div>
+                        </div>
+                        <div class="stat-small">
+                            <div class="stat-small-value">4</div>
+                            <div class="stat-small-label">Current Groups</div>
+                        </div>
+                        <div class="stat-small">
+                            <div class="stat-small-value">12</div>
+                            <div class="stat-small-label">Students</div>
+                        </div>
+                        <div class="stat-small">
+                            <div class="stat-small-value">8</div>
+                            <div class="stat-small-label">Completed</div>
+                        </div>
+                        <div class="stat-small">
+                            <div class="stat-small-value">6</div>
+                            <div class="stat-small-label">Panel Member</div>
+                        </div>
+                        <div class="stat-small">
+                            <div class="stat-small-value">15</div>
+                            <div class="stat-small-label">Publications</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="info-card" style="margin-bottom: 1.5rem;">
+                <div class="info-header">
+                    <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                    <span class="info-badge">Last 30 days</span>
+                </div>
+                <div class="info-body">
+                    <div class="activity-timeline">
+                        <div class="activity-item">
+                            <div class="activity-date">Mar 28, 2026</div>
+                            <div class="activity-title">Reviewed Chapter 3 - Group A1</div>
+                            <div class="activity-desc">Provided feedback on methodology section</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-date">Mar 25, 2026</div>
+                            <div class="activity-title">Approved Title - Group C3</div>
+                            <div class="activity-desc">Title "Digital Marketing Platform" approved</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-date">Mar 22, 2026</div>
+                            <div class="activity-title">Scheduled Consultation - Group B2</div>
+                            <div class="activity-desc">Proposal review meeting scheduled</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Settings -->
+            <div class="info-card">
+                <div class="info-header">
+                    <h3><i class="fas fa-cog"></i> Account Settings</h3>
+                    <span class="info-badge"><i class="fas fa-lock"></i> Privacy</span>
+                </div>
+                <div class="info-body">
+                    <div class="settings-grid">
+                        <div>
+                            <h4 style="margin-bottom: 1rem; font-size: 0.875rem;">Email Notifications</h4>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>New Submissions</h4>
+                                    <p>Get notified when students submit work</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="notifSubmissions" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Upcoming Defenses</h4>
+                                    <p>Reminders for scheduled defenses</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="notifDefenses" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Weekly Summary Reports</h4>
+                                    <p>Weekly digest of all activities</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="notifReports">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Messages from Students</h4>
+                                    <p>Direct messages and inquiries</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="notifMessages" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 style="margin-bottom: 1rem; font-size: 0.875rem;">Availability</h4>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Accepting New Advisees</h4>
+                                    <p>Open for new student assignments</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="acceptingNew" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Show in Directory</h4>
+                                    <p>Visible to students seeking advisers</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="showInDirectory" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+                        <button class="btn btn-outline" onclick="showModal('changePasswordModal')">
+                            <i class="fas fa-key"></i> Change Password
+                        </button>
+                        <button class="btn btn-outline" onclick="showModal('scheduleModal')">
+                            <i class="fas fa-calendar-alt"></i> Set Consultation Schedule
+                        </button>
+                        <button class="btn btn-danger" onclick="showModal('deactivateModal')">
+                            <i class="fas fa-trash-alt"></i> Deactivate
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Upload Photo Modal -->
+    <div id="uploadPhotoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-camera"></i> Upload Profile Photo</h3>
+                <button class="close-modal" onclick="closeModal('uploadPhotoModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="file-upload-area" id="fileUploadArea" onclick="document.getElementById('profilePhotoInput').click()">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Click to upload or drag and drop</p>
+                    <p class="file-hint">PNG, JPG up to 5MB</p>
+                    <input type="file" id="profilePhotoInput" accept="image/*" style="display: none;" onchange="handlePhotoUpload(event)">
+                </div>
+                <div id="photoPreview" style="text-align: center; margin-top: 1rem; display: none;">
+                    <img id="previewImage" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary);">
+                </div>
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label>Or use default avatar</label>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <button class="btn btn-outline btn-sm" onclick="setDefaultAvatar('teacher')"><i class="fas fa-chalkboard-teacher"></i> Teacher</button>
+                        <button class="btn btn-outline btn-sm" onclick="setDefaultAvatar('professor')"><i class="fas fa-user-graduate"></i> Professor</button>
+                        <button class="btn btn-outline btn-sm" onclick="setDefaultAvatar('scientist')"><i class="fas fa-flask"></i> Scientist</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveProfilePhoto()">Save Photo</button>
+                <button class="btn btn-outline" onclick="closeModal('uploadPhotoModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> Edit Profile</h3>
+                <button class="close-modal" onclick="closeModal('editProfileModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="editName" value="Dr. Ricardo M. Cruz">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="editEmail" value="ricardo.cruz@university.edu.ph">
+                </div>
+                <div class="form-group">
+                    <label>Contact Number</label>
+                    <input type="tel" id="editPhone" value="+63 917 123 4567">
+                </div>
+                <div class="form-group">
+                    <label>Office Location</label>
+                    <input type="text" id="editOffice" value="IT Building, Room 205">
+                </div>
+                <div class="form-group">
+                    <label>Bio / Research Interests</label>
+                    <textarea id="editBio" rows="3">AI in Education, Machine Learning, Predictive Analytics, Data Mining</textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+                <button class="btn btn-outline" onclick="closeModal('editProfileModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="changePasswordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-key"></i> Change Password</h3>
+                <button class="close-modal" onclick="closeModal('changePasswordModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Current Password</label>
+                    <input type="password" id="currentPassword" placeholder="Enter current password">
+                </div>
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" id="newPassword" placeholder="Enter new password">
+                </div>
+                <div class="form-group">
+                    <label>Confirm New Password</label>
+                    <input type="password" id="confirmPassword" placeholder="Confirm new password">
+                </div>
+                <div class="form-group">
+                    <div class="info-text" style="font-size: 0.75rem; color: var(--text-light); background: #F9FAFB; padding: 0.75rem; border-radius: 0.5rem;">
+                        <i class="fas fa-info-circle"></i> Password requirements:
+                        <ul style="margin-top: 0.5rem; padding-left: 1.25rem;">
+                            <li>At least 8 characters long</li>
+                            <li>Contains uppercase and lowercase letters</li>
+                            <li>Contains at least one number</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="changePassword()">Update Password</button>
+                <button class="btn btn-outline" onclick="closeModal('changePasswordModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Consultation Schedule Modal -->
+    <div id="scheduleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-calendar-alt"></i> Set Consultation Schedule</h3>
+                <button class="close-modal" onclick="closeModal('scheduleModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Monday</label>
+                    <div class="form-row">
+                        <input type="time" id="monStart" value="14:00">
+                        <input type="time" id="monEnd" value="17:00">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Wednesday</label>
+                    <div class="form-row">
+                        <input type="time" id="wedStart" value="14:00">
+                        <input type="time" id="wedEnd" value="17:00">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Friday</label>
+                    <div class="form-row">
+                        <input type="time" id="friStart" value="09:00">
+                        <input type="time" id="friEnd" value="12:00">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox">
+                        <input type="checkbox" id="blockLunch">
+                        <span>Block lunch break (12:00 PM - 1:00 PM)</span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox">
+                        <input type="checkbox" id="syncCalendar">
+                        <span>Sync with Google Calendar</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveSchedule()">Save Schedule</button>
+                <button class="btn btn-outline" onclick="closeModal('scheduleModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Profile Modal -->
+    <div id="shareProfileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-share-alt"></i> Share Profile</h3>
+                <button class="close-modal" onclick="closeModal('shareProfileModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Profile Link</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="text" id="profileLink" value="https://capstonesync.edu/profile/ricardo-cruz" readonly style="background: #F9FAFB;">
+                        <button class="btn btn-outline btn-sm" onclick="copyProfileLink()"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Share via Email</label>
+                    <input type="email" id="shareEmail" placeholder="recipient@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Message (Optional)</label>
+                    <textarea id="shareMessage" rows="2" placeholder="I'd like to share my profile with you..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="shareProfile()">Send Invitation</button>
+                <button class="btn btn-outline" onclick="closeModal('shareProfileModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deactivate Account Modal -->
+    <div id="deactivateModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> Deactivate Account</h3>
+                <button class="close-modal" onclick="closeModal('deactivateModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 1rem;">Are you sure you want to deactivate your account? This action will:</p>
+                <ul style="margin-bottom: 1rem; padding-left: 1.25rem; color: var(--text-light);">
+                    <li>Temporarily hide your profile from students</li>
+                    <li>Stop receiving notifications</li>
+                    <li>Preserve all your data and can be reactivated anytime</li>
+                </ul>
+                <div class="form-group">
+                    <label>Reason for deactivation (Optional)</label>
+                    <textarea id="deactivateReason" rows="2" placeholder="Please let us know why you're deactivating..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox">
+                        <input type="checkbox" id="confirmDeactivate">
+                        <span>I understand that I can reactivate my account later</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" onclick="deactivateAccount()">Deactivate Account</button>
+                <button class="btn btn-outline" onclick="closeModal('deactivateModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Profile Data
+        let profile = {
+            name: 'Dr. Ricardo M. Cruz',
+            email: 'ricardo.cruz@university.edu.ph',
+            phone: '+63 917 123 4567',
+            office: 'IT Building, Room 205',
+            hours: 'Mon/Wed 2:00 PM - 5:00 PM',
+            bio: 'AI in Education, Machine Learning, Predictive Analytics, Data Mining',
+            avatar: null,
+            avatarType: 'placeholder'
+        };
+
+        let selectedPhotoData = null;
+        let selectedAvatarType = 'placeholder';
+
+        // Photo Upload Functions
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.match('image.*')) {
+                showNotification('Please select an image file', 'error');
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                showNotification('File size must be less than 5MB', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                selectedPhotoData = e.target.result;
+                selectedAvatarType = 'photo';
+                const previewImage = document.getElementById('previewImage');
+                const photoPreview = document.getElementById('photoPreview');
+                if (previewImage && photoPreview) {
+                    previewImage.src = selectedPhotoData;
+                    photoPreview.style.display = 'block';
+                }
+                showNotification('Photo selected. Click Save to update your profile.', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function setDefaultAvatar(type) {
+            selectedAvatarType = type;
+            selectedPhotoData = null;
+            
+            // Show preview for default avatar
+            const previewImage = document.getElementById('previewImage');
+            const photoPreview = document.getElementById('photoPreview');
+            if (previewImage && photoPreview) {
+                if (type === 'teacher') {
+                    previewImage.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23800000"%3E%3Cpath d="M4 6h16v2H4V6zm2-4h12v2H6V2zm16 8v10H2V10h20zm-2 2H4v6h16v-6zM8 14h8v2H8v-2z"/%3E%3C/svg%3E';
+                } else if (type === 'professor') {
+                    previewImage.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23800000"%3E%3Cpath d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/%3E%3C/svg%3E';
+                } else {
+                    previewImage.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23800000"%3E%3Cpath d="M19 5h-2V3h-2v2h-2v2h2v2h2V7h2V5zm-4 4h-2V7h2v2zM5 7h6v2H5V7zm12 8h-2v-2h2v2zm-8 0H7v-2h2v2zm-4-8h2v6H5V7zm14 0v8h-2V7h2zm-8-4h2v2h-2V3zm8 14h-2v-2h2v2zM3 21h18v-2H3v2z"/%3E%3C/svg%3E';
+                }
+                photoPreview.style.display = 'block';
+            }
+            showNotification(`${type.charAt(0).toUpperCase() + type.slice(1)} avatar selected`, 'success');
+        }
+
+        function saveProfilePhoto() {
+            const avatarContainer = document.getElementById('avatarDisplay');
+            if (selectedPhotoData) {
+                profile.avatar = selectedPhotoData;
+                profile.avatarType = 'photo';
+                avatarContainer.innerHTML = `<img src="${selectedPhotoData}" alt="Profile Photo" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 4px solid white; box-shadow: var(--shadow-lg);">`;
+            } else if (selectedAvatarType !== 'placeholder') {
+                profile.avatarType = selectedAvatarType;
+                const iconMap = {
+                    teacher: 'fa-chalkboard-teacher',
+                    professor: 'fa-user-graduate',
+                    scientist: 'fa-flask'
+                };
+                avatarContainer.innerHTML = `
+                    <div class="avatar-placeholder">
+                        <i class="fas ${iconMap[selectedAvatarType]}"></i>
+                    </div>
+                `;
+            }
+            closeModal('uploadPhotoModal');
+            showNotification('Profile photo updated successfully', 'success');
+        }
+
+        // Save Profile
+        function saveProfile() {
+            const newName = document.getElementById('editName').value;
+            const newEmail = document.getElementById('editEmail').value;
+            const newPhone = document.getElementById('editPhone').value;
+            const newOffice = document.getElementById('editOffice').value;
+            const newBio = document.getElementById('editBio').value;
+
+            profile.name = newName;
+            profile.email = newEmail;
+            profile.phone = newPhone;
+            profile.office = newOffice;
+            profile.bio = newBio;
+
+            // Update displayed info
+            document.getElementById('profileName').textContent = newName;
+            document.querySelector('[data-profile-field="name"]').textContent = newName;
+            document.querySelector('[data-profile-field="email"]').textContent = newEmail;
+            document.querySelector('[data-profile-field="phone"]').textContent = newPhone;
+            document.querySelector('[data-profile-field="office"]').textContent = newOffice;
+            document.querySelector('[data-profile-field="bio"]').textContent = newBio;
+
+            closeModal('editProfileModal');
+            showNotification('Profile updated successfully', 'success');
+        }
+
+        // Change Password
+        function changePassword() {
+            const current = document.getElementById('currentPassword').value;
+            const newPass = document.getElementById('newPassword').value;
+            const confirm = document.getElementById('confirmPassword').value;
+
+            if (!current || !newPass || !confirm) {
+                showNotification('Please fill in all fields', 'error');
+                return;
+            }
+
+            if (newPass !== confirm) {
+                showNotification('New passwords do not match', 'error');
+                return;
+            }
+
+            if (newPass.length < 8) {
+                showNotification('Password must be at least 8 characters', 'error');
+                return;
+            }
+
+            const hasUpper = /[A-Z]/.test(newPass);
+            const hasLower = /[a-z]/.test(newPass);
+            const hasNumber = /[0-9]/.test(newPass);
+
+            if (!hasUpper || !hasLower || !hasNumber) {
+                showNotification('Password must contain uppercase, lowercase, and numbers', 'error');
+                return;
+            }
+
+            showNotification('Password changed successfully', 'success');
+            closeModal('changePasswordModal');
+            
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+        }
+
+        // Save Schedule
+        function saveSchedule() {
+            const monStart = document.getElementById('monStart').value;
+            const monEnd = document.getElementById('monEnd').value;
+            const wedStart = document.getElementById('wedStart').value;
+            const wedEnd = document.getElementById('wedEnd').value;
+            
+            const newHours = `Mon ${monStart}-${monEnd}, Wed ${wedStart}-${wedEnd}`;
+            profile.hours = newHours;
+            document.querySelector('[data-profile-field="hours"]').innerHTML = newHours + ' <i class="fas fa-pen" style="font-size: 0.7rem; opacity: 0.6;"></i>';
+            
+            closeModal('scheduleModal');
+            showNotification('Consultation schedule updated', 'success');
+        }
+
+        // Share Profile
+        function copyProfileLink() {
+            const linkInput = document.getElementById('profileLink');
+            linkInput.select();
+            document.execCommand('copy');
+            showNotification('Profile link copied to clipboard', 'success');
+        }
+
+        function shareProfile() {
+            const email = document.getElementById('shareEmail').value;
+            const message = document.getElementById('shareMessage').value;
+            
+            if (!email) {
+                showNotification('Please enter an email address', 'error');
+                return;
+            }
+            
+            showNotification(`Profile shared with ${email}`, 'success');
+            closeModal('shareProfileModal');
+            document.getElementById('shareEmail').value = '';
+            document.getElementById('shareMessage').value = '';
+        }
+
+        // Deactivate Account
+        function deactivateAccount() {
+            const confirmed = document.getElementById('confirmDeactivate').checked;
+            if (!confirmed) {
+                showNotification('Please confirm that you understand the consequences', 'error');
+                return;
+            }
+            
+            showNotification('Account deactivated. You will be redirected to login.', 'info');
+            setTimeout(() => {
+                window.location.href = '../login.html';
+            }, 2000);
+        }
+
+        // Save Notification Settings
+        function saveNotificationSettings() {
+            const settings = {
+                submissions: document.getElementById('notifSubmissions').checked,
+                defenses: document.getElementById('notifDefenses').checked,
+                reports: document.getElementById('notifReports').checked,
+                messages: document.getElementById('notifMessages').checked,
+                acceptingNew: document.getElementById('acceptingNew').checked,
+                showInDirectory: document.getElementById('showInDirectory').checked
+            };
+            showNotification('Notification settings saved', 'success');
+        }
+
+        // Modal functions
+        function showModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 1rem 1.25rem;
+                background: white;
+                border-radius: 0.75rem;
+                box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+                z-index: 3000;
+                border-left: 4px solid ${type === 'success' ? '#10B981' : type === 'error' ? '#EF4444' : '#800000'};
+                animation: slideInRight 0.3s ease;
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+            `;
+            notification.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}" 
+                   style="color: ${type === 'success' ? '#10B981' : type === 'error' ? '#EF4444' : '#800000'}; font-size: 1.1rem;"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(100px)';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Drag and drop functionality
+        const uploadArea = document.getElementById('fileUploadArea');
+        if (uploadArea) {
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = 'var(--primary)';
+                uploadArea.style.background = 'rgba(128,0,0,0.02)';
+            });
+            uploadArea.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = 'var(--border)';
+                uploadArea.style.background = '#F9FAFB';
+            });
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = 'var(--border)';
+                uploadArea.style.background = '#F9FAFB';
+                const file = e.dataTransfer.files[0];
+                if (file && file.type.match('image.*')) {
+                    const reader = new FileReader();
+                    reader.onload = function(evt) {
+                        selectedPhotoData = evt.target.result;
+                        selectedAvatarType = 'photo';
+                        const previewImage = document.getElementById('previewImage');
+                        const photoPreview = document.getElementById('photoPreview');
+                        if (previewImage && photoPreview) {
+                            previewImage.src = selectedPhotoData;
+                            photoPreview.style.display = 'block';
+                        }
+                        showNotification('Photo selected. Click Save to update your profile.', 'success');
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    showNotification('Please drop an image file', 'error');
+                }
+            });
+        }
+
+        // Event Listeners for settings
+        document.getElementById('notifSubmissions')?.addEventListener('change', saveNotificationSettings);
+        document.getElementById('notifDefenses')?.addEventListener('change', saveNotificationSettings);
+        document.getElementById('notifReports')?.addEventListener('change', saveNotificationSettings);
+        document.getElementById('notifMessages')?.addEventListener('change', saveNotificationSettings);
+        document.getElementById('acceptingNew')?.addEventListener('change', saveNotificationSettings);
+        document.getElementById('showInDirectory')?.addEventListener('change', saveNotificationSettings);
+
+        // Close modals on outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Escape key to close modals
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                document.querySelectorAll('.modal.show').forEach(modal => {
+                    modal.classList.remove('show');
+                });
+                document.body.style.overflow = '';
+            }
+        });
+    </script>
+    <script src="workspace-mode.js"></script>
+</body>
+</html>

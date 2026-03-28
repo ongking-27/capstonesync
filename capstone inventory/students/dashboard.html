@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>CapstoneSync | Unified Student Dashboard</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #800000;
+            --primary-dark: #5e0000;
+            --primary-light: #b33c3c;
+            --secondary: #D4AF37;
+            --secondary-dark: #b88c1a;
+            --accent: #F4E2A1;
+            --bg-light: #F9FAFB;
+            --card-white: #FFFFFF;
+            --text-dark: #1F2937;
+            --text-muted: #4B5563;
+            --text-light: #6B7280;
+            --success: #16A34A;
+            --warning: #F59E0B;
+            --danger: #DC2626;
+            --border: #E5E7EB;
+            --shadow-xs: 0 1px 2px rgba(0,0,0,0.03);
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
+            --shadow-md: 0 4px 6px -2px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -2px rgba(0,0,0,0.02);
+            --radius-sm: 0.5rem;
+            --radius-md: 0.75rem;
+            --radius-lg: 1rem;
+            --radius-xl: 1.25rem;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F3F4F6;
+            color: var(--text-dark);
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        /* Dashboard Layout */
+        .dashboard-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar - Modern Refined */
+        .sidebar {
+            width: 280px;
+            background: var(--card-white);
+            border-right: 1px solid var(--border);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.25s ease;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sidebar-header {
+            padding: 1.75rem 1.5rem 1rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-header h2 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            letter-spacing: -0.3px;
+            font-weight: 700;
+        }
+
+        .sidebar-header span {
+            color: var(--secondary);
+        }
+
+        .sidebar-header p {
+            font-size: 0.7rem;
+            color: var(--text-light);
+            margin-top: 0.25rem;
+        }
+
+        .user-badge {
+            margin-top: 0.85rem;
+            padding: 0.3rem 0.9rem;
+            background: var(--accent);
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar-nav {
+            padding: 0.75rem 0.75rem 2rem;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.7rem 1rem;
+            margin: 0.2rem 0;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+            border-radius: var(--radius-md);
+        }
+
+        .sidebar-nav a i {
+            width: 1.4rem;
+            color: var(--text-light);
+            font-size: 1.1rem;
+            transition: color 0.2s;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background: rgba(128, 0, 0, 0.06);
+            color: var(--primary);
+        }
+
+        .sidebar-nav a:hover i,
+        .sidebar-nav a.active i {
+            color: var(--primary);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 1.75rem 2rem 2rem;
+            transition: margin 0.25s;
+        }
+
+        /* Top Navigation */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.75rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .page-title h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .page-title p {
+            color: var(--text-light);
+            font-size: 0.85rem;
+            margin-top: 0.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .user-area {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            position: relative;
+        }
+
+        .notif-icon,
+        .profile-icon {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+
+        .badge-icon {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 2.8rem;
+            right: 0;
+            background: white;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            width: 280px;
+            display: none;
+            z-index: 1000;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .dropdown-menu.show {
+            display: block;
+            animation: fadeSlideDown 0.2s ease;
+        }
+
+        @keyframes fadeSlideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card-white);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: all 0.25s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--secondary);
+        }
+
+        .stat-card h3 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-card h2 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card p {
+            color: var(--text-light);
+            font-size: 0.82rem;
+            margin-top: 0.4rem;
+        }
+
+        .dashboard-guide {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding: 1.25rem 1.5rem;
+            background: linear-gradient(135deg, rgba(128, 0, 0, 0.05), rgba(244, 226, 161, 0.2));
+            border: 1px solid rgba(128, 0, 0, 0.08);
+            border-radius: var(--radius-xl);
+        }
+
+        .dashboard-guide h3 {
+            color: var(--primary);
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .dashboard-guide p {
+            margin-top: 0.3rem;
+            color: var(--text-light);
+            font-size: 0.84rem;
+            line-height: 1.5;
+        }
+
+        .dashboard-guide-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .dashboard-focus-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-panel {
+            background: var(--card-white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-sm);
+            padding: 1.5rem;
+            transition: box-shadow 0.2s;
+        }
+
+        .dashboard-panel:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .dashboard-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .panel-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .dashboard-panel h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1.3;
+        }
+
+        .panel-subtext {
+            color: var(--text-light);
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Shared badge styles */
+        .priority-pill,
+        .due-chip,
+        .feedback-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 28px;
+            padding: 0.22rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .priority-pill {
+            background: rgba(128, 0, 0, 0.08);
+            color: var(--primary);
+        }
+
+        .deadline-list, .feedback-list, .todo-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .deadline-item,
+        .feedback-entry,
+        .todo-item {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            background: #FCFCFD;
+            padding: 1rem;
+            transition: background 0.1s;
+        }
+
+        .deadline-item {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 1rem;
+            align-items: start;
+        }
+
+        .deadline-date {
+            min-width: 65px;
+            padding: 0.6rem 0.5rem;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, rgba(128, 0, 0, 0.08), rgba(244, 226, 161, 0.35));
+            color: var(--primary);
+            text-align: center;
+        }
+
+        .deadline-date strong {
+            display: block;
+            font-size: 1rem;
+            line-height: 1;
+        }
+
+        .deadline-date span {
+            display: block;
+            margin-top: 0.2rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .deadline-copy strong,
+        .feedback-entry strong,
+        .todo-item strong {
+            display: block;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+
+        .deadline-copy p,
+        .feedback-entry p,
+        .todo-item p {
+            margin-top: 0.3rem;
+            color: var(--text-light);
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .deadline-meta,
+        .feedback-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.6rem;
+        }
+
+        .due-chip.is-critical {
+            background: #FEE2E2;
+            color: #B91C1C;
+        }
+
+        .feedback-entry::before {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 4px;
+            background: linear-gradient(180deg, var(--primary), var(--secondary));
+            border-radius: 4px 0 0 4px;
+        }
+
+        .feedback-entry {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feedback-meta {
+            justify-content: space-between;
+        }
+
+        .feedback-chip {
+            background: #DBEAFE;
+            color: #1D4ED8;
+        }
+
+        .todo-item {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 0.8rem;
+            align-items: start;
+        }
+
+        .todo-check {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(128, 0, 0, 0.08);
+            color: var(--primary);
+            flex: 0 0 auto;
+        }
+
+        .todo-check.is-warning {
+            background: #FEF3C7;
+            color: #B45309;
+        }
+
+        .todo-check.is-success {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        .panel-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+        }
+
+        .panel-summary {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, rgba(128, 0, 0, 0.05), rgba(244, 226, 161, 0.25));
+            border: 1px solid rgba(128, 0, 0, 0.08);
+        }
+
+        .panel-summary strong {
+            display: block;
+            color: var(--primary);
+            font-size: 0.84rem;
+        }
+
+        /* Buttons - Consistent System */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+            background: transparent;
+            line-height: 1;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: var(--shadow-xs);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: rgba(128, 0, 0, 0.04);
+            transform: translateY(-1px);
+        }
+
+        .btn.small {
+            padding: 0.45rem 1rem;
+            font-size: 0.75rem;
+        }
+
+        /* Project Library */
+        .project-library-shell {
+            margin-top: 0.5rem;
+            padding: 1.5rem;
+            border-radius: var(--radius-xl);
+            background: var(--card-white);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .project-library-toolbar {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .project-search-panel {
+            flex: 1;
+            min-width: 240px;
+        }
+
+        .project-search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 0 1rem 0 2.8rem;
+            border: 1px solid var(--border);
+            border-radius: 2rem;
+            background: white;
+            transition: 0.2s;
+        }
+
+        .project-search-box:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(128,0,0,0.08);
+        }
+
+        .project-search-box i {
+            position: absolute;
+            left: 1rem;
+            color: var(--text-light);
+        }
+
+        .project-search-box input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: 0.75rem 0;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .filterable-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .filterable-table th {
+            text-align: left;
+            padding: 1rem 0.75rem;
+            background: #F9FAFB;
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 0.8rem;
+        }
+
+        .filterable-table td {
+            padding: 1rem 0.75rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .status-approved { background: #D1FAE5; color: #065F46; }
+        .status-pending { background: #FEF3C7; color: #D97706; }
+        .status-revise { background: #FEE2E2; color: #DC2626; }
+        .dept-badge {
+            background: var(--accent);
+            color: var(--primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .project-progress-cell {
+            min-width: 100px;
+        }
+        .progress-container {
+            background: var(--border);
+            border-radius: 2rem;
+            overflow: hidden;
+            height: 0.5rem;
+            width: 100%;
+        }
+        .progress-fill {
+            background: var(--primary);
+            height: 100%;
+            border-radius: 2rem;
+        }
+
+        .project-adviser {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .project-adviser-avatar {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 0.75rem;
+            background: rgba(128, 0, 0, 0.08);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        /* Modal Styling */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        .modal.show { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-xl);
+            max-width: 550px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.2s ease;
+        }
+        .modal-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h3 {
+            color: var(--primary);
+            font-weight: 700;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+        .modal-body { padding: 1.5rem; }
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+        }
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .upload-area:hover { border-color: var(--primary); background: rgba(128,0,0,0.02); }
+        .toast-notify {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: white;
+            border-left: 4px solid var(--success);
+            padding: 0.9rem 1.2rem;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 500;
+            animation: slideInRight 0.3s ease;
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); position: fixed; z-index: 1000; transition: 0.2s; }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 1rem; }
+            .dashboard-guide { flex-direction: column; align-items: stretch; }
+            .project-library-toolbar { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>Capstone<span>Sync</span></h2>
+            <p>Thesis & Capstone Management</p>
+            <div class="user-badge"><i class="fas fa-graduation-cap"></i> IT Department</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="project.html"><i class="fas fa-folder-open"></i> My Project</a>
+            <a href="progress.html"><i class="fas fa-chart-line"></i> Progress Tracker</a>
+            <a href="submissions.html"><i class="fas fa-upload"></i> Submissions</a>
+            <a href="reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
+            <a href="feedback.html"><i class="fas fa-comment"></i> Feedback</a>
+            <a href="evidence.html"><i class="fas fa-award"></i> Evidence</a>
+            <a href="schedule.html"><i class="fas fa-calendar"></i> Schedule</a>
+            <a href="repository.html"><i class="fas fa-book-open"></i> Browse Repository</a>
+            <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+            <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+        </nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-nav">
+            <div class="page-title">
+                <h1>Student Dashboard</h1>
+                <p>Welcome back, Maria Santos! <span class="dept-badge">IT Department</span></p>
+            </div>
+            <div class="user-area">
+                <div class="notif-icon" id="notifIcon"><i class="fas fa-bell fa-lg"></i><span class="badge-icon">3</span><div class="dropdown-menu" id="notifDropdown"><div class="dropdown-header">🔔 Notifications</div><div class="dropdown-item">📢 New feedback from adviser</div><div class="dropdown-item">✅ Submission approved</div><div class="dropdown-item">📅 Defense schedule updated</div></div></div>
+                <div class="profile-icon" id="profileIcon"><i class="fas fa-user-circle fa-2x"></i><div class="dropdown-menu" id="profileDropdown"><div class="dropdown-header">👤 Maria Santos</div><div class="dropdown-item">Student - IT</div><div class="dropdown-item">ID: 2024-0001</div><hr><div class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</div></div></div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card"><h3><i class="fas fa-microchip"></i> Current Project</h3><h2>AI-Powered Learning System</h2><p>Status: <span class="status-badge status-approved">Approved</span></p></div>
+            <div class="stat-card"><h3><i class="fas fa-chart-simple"></i> Overall Progress</h3><h2>75%</h2><div class="progress-container"><div class="progress-fill" style="width:75%"></div></div><p>On track for pilot testing</p></div>
+            <div class="stat-card"><h3><i class="fas fa-calendar-alt"></i> Next Deadline</h3><h2>Feb 15, 2025</h2><p>Chapter 3 Submission due this week</p></div>
+            <div class="stat-card"><h3><i class="fas fa-comment-dots"></i> Adviser Feedback</h3><h2>3 New</h2><button class="btn btn-outline small" onclick="showModal('feedbackModal')">View Details</button></div>
+        </div>
+
+        <div class="dashboard-guide">
+            <div><h3>Start here</h3><p>Check deadlines, review adviser notes, then explore the repository to refine your title.</p></div>
+            <div class="dashboard-guide-actions"><button class="btn btn-primary" onclick="showModal('uploadModal')"><i class="fas fa-upload"></i> Upload Requirement</button><button class="btn btn-outline" onclick="showModal('feedbackModal')"><i class="fas fa-comments"></i> Read Feedback</button><a class="btn btn-outline" href="repository.html"><i class="fas fa-book-open"></i> Browse Studies</a></div>
+        </div>
+
+        <div class="dashboard-focus-grid">
+            <section class="dashboard-panel"><div class="dashboard-panel-header"><div><span class="panel-kicker"><i class="fas fa-calendar-day"></i> Upcoming Deadlines</span><h3>What needs submission next</h3><p class="panel-subtext">Plan your workload efficiently</p></div><span class="priority-pill">3 deadlines</span></div><div class="deadline-list"><article class="deadline-item"><div class="deadline-date"><strong>15</strong><span>Feb</span></div><div class="deadline-copy"><strong>Chapter 3 Submission</strong><p>Finalize methodology revisions</p><div class="deadline-meta"><span class="due-chip is-critical">Due this week</span></div></div></article><article class="deadline-item"><div class="deadline-date"><strong>20</strong><span>Feb</span></div><div class="deadline-copy"><strong>Title Revision Confirmation</strong><p>Attach adviser signed note</p><div class="deadline-meta"><span class="due-chip">Upcoming</span></div></div></article><article class="deadline-item"><div class="deadline-date"><strong>05</strong><span>Mar</span></div><div class="deadline-copy"><strong>Pilot Testing Packet</strong><p>Forms and test cases</p><div class="deadline-meta"><span class="due-chip">Planned</span></div></div></article></div><div class="panel-actions"><button class="btn btn-primary" onclick="showModal('uploadModal')"><i class="fas fa-upload"></i> Upload Submission</button><button class="btn btn-outline" onclick="showModal('projectModal')"><i class="fas fa-folder-open"></i> Review Project</button></div></section>
+
+            <section class="dashboard-panel"><div class="dashboard-panel-header"><div><span class="panel-kicker"><i class="fas fa-comments"></i> Recent Adviser Feedback</span><h3>Latest review points</h3><p class="panel-subtext">Read new notes first</p></div><span class="priority-pill">2 new notes</span></div><div class="feedback-list"><article class="feedback-entry"><strong>Methodology section needs one more validation step.</strong><p>Add pilot-testing participant criteria.</p><div class="feedback-meta"><span class="feedback-chip">Chapter 3</span><span class="feedback-time">2 hours ago</span></div></article><article class="feedback-entry"><strong>Revised title is acceptable pending department confirmation.</strong><p>Keep it concise.</p><div class="feedback-meta"><span class="feedback-chip">Title Review</span><span class="feedback-time">Yesterday</span></div></article></div><div class="panel-actions"><button class="btn btn-outline" onclick="showModal('feedbackModal')"><i class="fas fa-eye"></i> View All</button><button class="btn btn-primary" onclick="showModal('requestFeedbackModal')"><i class="fas fa-paper-plane"></i> Request Feedback</button></div></section>
+
+            <section class="dashboard-panel"><div class="dashboard-panel-header"><div><span class="panel-kicker"><i class="fas fa-list-check"></i> Next Actions</span><h3>Priority tasks this week</h3><p class="panel-subtext">Weekly guide</p></div><span class="priority-pill">Stay on track</span></div><div class="todo-list"><article class="todo-item"><span class="todo-check is-warning"><i class="fas fa-pen"></i></span><div><strong>Revise Chapter 3 methodology</strong><p>Update participant criteria and workflow diagram.</p></div></article><article class="todo-item"><span class="todo-check"><i class="fas fa-file-arrow-up"></i></span><div><strong>Upload supporting evidence</strong><p>Screenshots, ethics clearance.</p></div></article><article class="todo-item"><span class="todo-check is-success"><i class="fas fa-calendar-check"></i></span><div><strong>Prepare pilot testing schedule</strong><p>Confirm room and consultation.</p></div></article></div><div class="panel-summary"><strong>Weekly focus</strong><p>Complete methodology revision to stay on track for March pilot milestone.</p></div></section>
+        </div>
+
+        <section class="project-library-shell">
+            <div class="section-heading"><h3>Your Project Titles</h3><div><span class="result-chip" id="projectResultCount">3 titles</span></div></div>
+            <div class="project-library-toolbar"><div class="project-search-panel"><div class="project-search-box"><i class="fas fa-search"></i><input type="text" placeholder="Search your projects..." id="searchInput"></div></div><div class="project-toolbar-actions"><button class="btn btn-outline small" id="clearSearchBtn"><i class="fas fa-rotate-left"></i> Clear</button><button class="btn btn-primary small" onclick="showModal('uploadModal')"><i class="fas fa-upload"></i> New Submission</button></div></div>
+            <div class="empty-state" id="projectEmptyState" hidden><div><strong>No match found</strong><p>Try a different keyword</p></div><button class="btn btn-outline" id="emptyStateResetBtn">Show All</button></div>
+            <div class="table-container"><table class="filterable-table"><thead><tr><th>Project Title</th><th>Department</th><th>Status</th><th>Progress</th><th>Adviser</th><th>Actions</th></tr></thead><tbody id="projectTableBody"><tr><td><div class="project-title-cell"><strong>AI-Powered Learning System</strong><small>Predictive analytics platform</small></div></td><td><span class="dept-badge">IT</span></td><td><span class="status-badge status-approved">Approved</span></td><td><div class="project-progress-cell"><strong>75%</strong><div class="progress-container"><div class="progress-fill" style="width:75%"></div></div></div></td><td><div class="project-adviser"><span class="project-adviser-avatar">RC</span><div><strong>Dr. Ricardo Cruz</strong><small>Lead adviser</small></div></div></td><td><button class="btn btn-outline small project-action-btn" onclick="showProjectDetails(this)" data-title="AI-Powered Learning System" data-adviser="Dr. Ricardo Cruz" data-status="Approved" data-status-class="status-approved" data-description="Adaptive learning platform with analytics and intervention tools." data-milestone="Pilot Testing (Due: March 5, 2025)"><i class="fas fa-arrow-up-right-from-square"></i> Open</button></td></tr><tr><td><div class="project-title-cell"><strong>Smart Attendance and Advising Tracker</strong><small>Attendance insights</small></div></td><td><span class="dept-badge">IT</span></td><td><span class="status-badge status-pending">Pending</span></td><td><div class="project-progress-cell"><strong>45%</strong><div class="progress-container"><div class="progress-fill" style="width:45%"></div></div></div></td><td><div class="project-adviser"><span class="project-adviser-avatar">RC</span><div><strong>Dr. Ricardo Cruz</strong><small>Lead adviser</small></div></div></td><td><button class="btn btn-outline small project-action-btn" onclick="showProjectDetails(this)" data-title="Smart Attendance and Advising Tracker" data-adviser="Dr. Ricardo Cruz" data-status="Pending" data-status-class="status-pending" data-description="Attendance monitoring system with risk flags." data-milestone="Chapter 2 Review (Due: Feb 28, 2025)"><i class="fas fa-arrow-up-right-from-square"></i> Open</button></td></tr><tr><td><div class="project-title-cell"><strong>Capstone Submission Monitoring Platform</strong><small>Workflow tracking</small></div></td><td><span class="dept-badge">IT</span></td><td><span class="status-badge status-revise">Revise</span></td><td><div class="project-progress-cell"><strong>30%</strong><div class="progress-container"><div class="progress-fill" style="width:30%"></div></div></div></td><td><div class="project-adviser"><span class="project-adviser-avatar">RC</span><div><strong>Dr. Ricardo Cruz</strong><small>Lead adviser</small></div></div></td><td><button class="btn btn-outline small project-action-btn" onclick="showProjectDetails(this)" data-title="Capstone Submission Monitoring Platform" data-adviser="Dr. Ricardo Cruz" data-status="Revise" data-status-class="status-revise" data-description="Workflow tracking for submissions." data-milestone="Title Revision (Due: Feb 20, 2025)"><i class="fas fa-arrow-up-right-from-square"></i> Open</button></td></tr></tbody></table></div>
+        </section>
+    </main>
+</div>
+
+<!-- MODALS -->
+<div id="uploadModal" class="modal"><div class="modal-content"><div class="modal-header"><h3><i class="fas fa-cloud-upload-alt"></i> Upload New Submission</h3><button class="close-modal">&times;</button></div><div class="modal-body"><div class="form-group"><label>Document Type</label><select><option>Proposal</option><option>Chapter 1</option><option>Chapter 2</option><option>Chapter 3</option><option>Final Manuscript</option></select></div><div class="form-group"><label>Notes</label><textarea rows="3"></textarea></div><div class="upload-area" id="dragArea"><i class="fas fa-cloud-upload-alt fa-2x"></i><p>Drag & drop files or click to browse</p><input type="file" id="fileInput" style="display:none;" multiple><button class="btn btn-outline" type="button" onclick="document.getElementById('fileInput').click()">Browse Files</button></div><div class="file-list" id="fileListPreview"></div></div><div class="modal-footer"><button class="btn btn-outline close-modal">Cancel</button><button class="btn btn-primary" id="confirmUploadBtn">Upload</button></div></div></div>
+<div id="feedbackModal" class="modal"><div class="modal-content"><div class="modal-header"><h3><i class="fas fa-comment-dots"></i> Adviser Feedback</h3><button class="close-modal">&times;</button></div><div class="modal-body"><div style="border-left:3px solid var(--primary); padding-left:1rem; margin-bottom:1rem;"><strong>Dr. Ricardo Cruz</strong><p>Great progress on Chapter 2! Please review methodology section.</p><small>2 hours ago</small></div><div><strong>Dr. Ricardo Cruz</strong><p>Proposal defense scheduled for Feb 20, 2025 at 10:00 AM.</p><small>1 day ago</small></div></div><div class="modal-footer"><button class="btn btn-primary close-modal">Got it</button></div></div></div>
+<div id="projectModal" class="modal"><div class="modal-content"><div class="modal-header"><h3><i class="fas fa-folder-open"></i> Project Details</h3><button class="close-modal">&times;</button></div><div class="modal-body"><p><strong>Title:</strong> <span id="projectModalTitle">AI-Powered Learning System</span></p><p><strong>Adviser:</strong> <span id="projectModalAdviser">Dr. Ricardo Cruz</span></p><p><strong>Status:</strong> <span class="status-badge" id="projectModalStatus">Approved</span></p><p><strong>Description:</strong> <span id="projectModalDescription"></span></p><hr><p><strong>Next Milestone:</strong> <span id="projectModalMilestone"></span></p></div><div class="modal-footer"><button class="btn btn-outline close-modal">Close</button></div></div></div>
+<div id="requestFeedbackModal" class="modal"><div class="modal-content"><div class="modal-header"><h3><i class="fas fa-paper-plane"></i> Request Feedback</h3><button class="close-modal">&times;</button></div><div class="modal-body"><div class="form-group"><label>Topic</label><input placeholder="Chapter 3 Methodology"></div><div class="form-group"><label>Questions</label><textarea rows="4"></textarea></div><div class="form-group"><label>Recipient</label><select><option>Adviser - Dr. Ricardo Cruz</option><option>Panel Members</option></select></div></div><div class="modal-footer"><button class="btn btn-primary">Send Request</button><button class="btn btn-outline close-modal">Cancel</button></div></div></div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => { initDropdowns(); initModals(); initFiltersAndSearch(); initDragDropUpload(); });
+    function initDropdowns() { const notifIcon = document.getElementById('notifIcon'), profileIcon = document.getElementById('profileIcon'), notifDropdown = document.getElementById('notifDropdown'), profileDropdown = document.getElementById('profileDropdown'); const closeAll = () => { if(notifDropdown) notifDropdown.classList.remove('show'); if(profileDropdown) profileDropdown.classList.remove('show'); }; if(notifIcon) notifIcon.addEventListener('click', (e) => { e.stopPropagation(); closeAll(); notifDropdown.classList.toggle('show'); }); if(profileIcon) profileIcon.addEventListener('click', (e) => { e.stopPropagation(); closeAll(); profileDropdown.classList.toggle('show'); }); document.addEventListener('click', closeAll); }
+    function initModals() { document.querySelectorAll('.modal').forEach(modal => { modal.addEventListener('click', (e) => { if(e.target === modal) modal.classList.remove('show'); }); }); document.querySelectorAll('.close-modal').forEach(btn => { btn.addEventListener('click', () => { const modal = btn.closest('.modal'); if(modal) modal.classList.remove('show'); }); }); }
+    window.showModal = (id) => { const modal = document.getElementById(id); if(modal) modal.classList.add('show'); };
+    window.showProjectDetails = (btn) => { const modal = document.getElementById('projectModal'); if(!modal) return; document.getElementById('projectModalTitle').textContent = btn.dataset.title || ''; document.getElementById('projectModalAdviser').textContent = btn.dataset.adviser || ''; document.getElementById('projectModalDescription').textContent = btn.dataset.description || ''; document.getElementById('projectModalMilestone').textContent = btn.dataset.milestone || ''; const statusSpan = document.getElementById('projectModalStatus'); statusSpan.textContent = btn.dataset.status || ''; statusSpan.className = `status-badge ${btn.dataset.statusClass || ''}`; modal.classList.add('show'); };
+    function initFiltersAndSearch() { const searchInput = document.getElementById('searchInput'); const tbody = document.getElementById('projectTableBody'); const clearBtn = document.getElementById('clearSearchBtn'); const emptyState = document.getElementById('projectEmptyState'); const resetEmptyBtn = document.getElementById('emptyStateResetBtn'); const resultSpan = document.getElementById('projectResultCount'); if(!tbody) return; const filter = () => { const term = searchInput?.value.toLowerCase() || ''; let visible = 0; Array.from(tbody.rows).forEach(row => { const match = term === '' || row.cells[0]?.innerText.toLowerCase().includes(term); row.style.display = match ? '' : 'none'; if(match) visible++; }); if(resultSpan) resultSpan.textContent = `${visible} ${visible === 1 ? 'title' : 'titles'}`; if(emptyState) { emptyState.classList.toggle('show', visible === 0); emptyState.hidden = visible !== 0; } if(clearBtn) clearBtn.disabled = term === ''; }; if(searchInput) searchInput.addEventListener('input', filter); if(clearBtn) clearBtn.addEventListener('click', () => { if(searchInput) { searchInput.value = ''; filter(); searchInput.focus(); } }); if(resetEmptyBtn) resetEmptyBtn.addEventListener('click', () => { if(searchInput) { searchInput.value = ''; filter(); } }); filter(); }
+    function initDragDropUpload() { const dropArea = document.getElementById('dragArea'); const fileInput = document.getElementById('fileInput'); const preview = document.getElementById('fileListPreview'); if(!dropArea) return; const handleFiles = (files) => { if(!preview) return; preview.innerHTML = ''; Array.from(files).forEach(f => { const div = document.createElement('div'); div.style.cssText = 'background:#f3f4f6; padding:0.5rem; margin-top:0.5rem; border-radius:0.5rem;'; div.innerHTML = `<i class="fas fa-file-pdf"></i> ${f.name} (${(f.size/1024).toFixed(1)} KB)`; preview.appendChild(div); }); }; dropArea.addEventListener('dragover', e => e.preventDefault()); dropArea.addEventListener('drop', e => { e.preventDefault(); handleFiles(e.dataTransfer.files); }); if(fileInput) fileInput.addEventListener('change', e => handleFiles(e.target.files)); }
+    document.getElementById('confirmUploadBtn')?.addEventListener('click', () => { showToast('Submission uploaded successfully!', 'success'); document.getElementById('uploadModal')?.classList.remove('show'); if(document.getElementById('fileListPreview')) document.getElementById('fileListPreview').innerHTML = ''; if(document.getElementById('fileInput')) document.getElementById('fileInput').value = ''; });
+    function showToast(msg, type='success') { const toast = document.createElement('div'); toast.className = 'toast-notify'; toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-info-circle'}" style="color:${type === 'success' ? '#16A34A' : '#800000'}"></i> ${msg}`; document.body.appendChild(toast); setTimeout(() => toast.remove(), 3000); }
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - Technology Transfer Officer</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Capstone<span>Sync</span></h2>
+                <p>Technology Transfer Officer</p>
+                <div class="user-badge">TTO</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="projects.html"><i class="fas fa-rocket"></i> Transferable Projects</a>
+                <a href="matching.html"><i class="fas fa-handshake"></i> Partner Matching</a>
+                <a href="deployment.html"><i class="fas fa-chart-line"></i> Deployment Tracking</a>
+                <a href="documents.html"><i class="fas fa-file-contract"></i> MOA / Documents</a>
+                <a href="impact.html"><i class="fas fa-chart-simple"></i> Impact Monitoring</a>
+                <a href="reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
+                <a href="notifications.html" class="active"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-nav">
+                <div class="page-title">
+                    <h1>Notifications</h1>
+                    <p>Actionable TTO updates for partner follow-ups, document review, and deployment milestones.</p>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <select>
+                    <option>All Notifications</option>
+                    <option>Partner Follow-up</option>
+                    <option>MOA / Document Review</option>
+                    <option>Deployment Alert</option>
+                    <option>Impact Review</option>
+                </select>
+                <button class="btn btn-outline" onclick="markAllTransferRead()">Mark All Read</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card"><h3>Unread</h3><h2>2</h2></div>
+                <div class="stat-card"><h3>This Week</h3><h2>4</h2></div>
+                <div class="stat-card"><h3>Action Required</h3><h2>2</h2></div>
+            </div>
+
+            <p class="table-note">Only TTO workflow notifications appear here: partner follow-ups, MOA status, rollout milestones, and impact reviews.</p>
+
+            <div class="notification-list">
+                <div class="notification-item unread table-container">
+                    <strong>New partner response received</strong>
+                    <p>TechCorp Inc. confirmed availability for the AI Inventory System transfer briefing.</p>
+                    <small>10 minutes ago</small>
+                    <button class="btn btn-outline small" onclick="markTransferRead(this)">Mark Read</button>
+                </div>
+                <div class="notification-item unread table-container">
+                    <strong>MOA requires signature follow-up</strong>
+                    <p>The Smart Solar Monitor agreement is waiting on the final external signatory.</p>
+                    <small>Today, 9:15 AM</small>
+                    <button class="btn btn-outline small" onclick="markTransferRead(this)">Mark Read</button>
+                </div>
+                <div class="notification-item table-container">
+                    <strong>Impact review scheduled</strong>
+                    <p>A validation meeting for the Marine Detection Drone rollout was set for next Tuesday.</p>
+                    <small>Yesterday</small>
+                </div>
+                <div class="notification-item table-container">
+                    <strong>Report export completed</strong>
+                    <p>The March commercialization summary is ready from the reports page.</p>
+                    <small>Yesterday</small>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function markTransferRead(button) {
+            const notification = button.closest('.notification-item');
+            if (!notification) return;
+            notification.classList.remove('unread');
+            button.remove();
+            const unreadStat = document.querySelectorAll('.stat-card h2')[0];
+            if (unreadStat) {
+                unreadStat.textContent = String(document.querySelectorAll('.notification-item.unread').length);
+            }
+        }
+
+        function markAllTransferRead() {
+            document.querySelectorAll('.notification-item.unread').forEach((item) => {
+                item.classList.remove('unread');
+                const button = item.querySelector('button');
+                if (button) button.remove();
+            });
+            const unreadStat = document.querySelectorAll('.stat-card h2')[0];
+            if (unreadStat) unreadStat.textContent = '0';
+        }
+    </script>
+    <script src="assets/js/main.js"></script>
+</body>
+</html>

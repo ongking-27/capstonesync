@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submissions Review - CapstoneSync</title>
+    <style>
+        :root {
+            --primary: #800000;
+            --primary-dark: #600000;
+            --primary-light: #9a2a2a;
+            --secondary: #D4AF37;
+            --secondary-dark: #b8941e;
+            --bg-light: #F9FAFB;
+            --card-white: #FFFFFF;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #3B82F6;
+            --border: #E5E7EB;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.5;
+        }
+
+        /* Dashboard Layout */
+        .dashboard-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary) 100%);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+            z-index: 100;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-header h2 {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .sidebar-header span {
+            color: var(--secondary);
+        }
+
+        .sidebar-header p {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 0.25rem;
+        }
+
+        .user-badge {
+            margin-top: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            background: rgba(212, 175, 55, 0.2);
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--secondary);
+            display: inline-block;
+            backdrop-filter: blur(4px);
+        }
+
+        .sidebar-nav {
+            padding: 1rem 0;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+            margin: 0.25rem 0;
+        }
+
+        .sidebar-nav a i {
+            width: 1.25rem;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: var(--secondary);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 1.5rem 2rem 2rem;
+        }
+
+        /* Top Navigation */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .page-title h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-title p {
+            color: var(--text-light);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .user-area {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .notif-icon,
+        .profile-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+        }
+
+        .notif-icon:hover,
+        .profile-icon:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .badge-icon {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card-white);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-card h3 {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card h2 {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-weight: 800;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-bar select,
+        .filter-bar input {
+            padding: 0.625rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-family: inherit;
+            font-size: 0.875rem;
+            background: white;
+            transition: var(--transition);
+        }
+
+        .filter-bar select:focus,
+        .filter-bar input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(128, 0, 0, 0.1);
+        }
+
+        /* Table Container */
+        .table-container {
+            background: white;
+            border-radius: 1rem;
+            overflow-x: auto;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: #F9FAFB;
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 0.875rem;
+        }
+
+        tr:hover {
+            background: #F9FAFB;
+        }
+
+        /* Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-pending { background: #FEF3C7; color: #D97706; }
+        .status-approved { background: #D1FAE5; color: #065F46; }
+        .status-revise { background: #FEE2E2; color: #DC2626; }
+        .status-warning { background: #FEF3C7; color: #B45309; }
+        .status-review { background: #DBEAFE; color: #1E40AF; }
+
+        .dept-badge {
+            background: var(--accent);
+            color: var(--primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-family: inherit;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn.small {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal.show {
+            display: flex;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            max-width: 700px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+            box-shadow: var(--shadow-xl);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #F9FAFB, #FFFFFF);
+        }
+
+        .modal-header h3 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .modal-body {
+            padding: 1.25rem;
+        }
+
+        .modal-footer {
+            padding: 1rem 1.25rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            background: #F9FAFB;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: var(--transition);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .close-modal:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 0.875rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            font-family: inherit;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(128, 0, 0, 0.1);
+        }
+
+        .checkbox {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        /* Score Inputs */
+        .score-input-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+
+        .score-input-group input[type="range"] {
+            flex: 1;
+        }
+
+        .score-input-group input[type="number"] {
+            width: 80px;
+            text-align: center;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .pagination button {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            background: white;
+            cursor: pointer;
+            border-radius: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .pagination button:hover {
+            background: var(--bg-light);
+            border-color: var(--primary);
+        }
+
+        .pagination button.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Quick Stats Cards */
+        .stat-trend-up {
+            color: var(--success);
+            font-size: 0.7rem;
+            margin-left: 0.25rem;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.25rem;
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow-lg);
+            z-index: 3000;
+            border-left: 4px solid var(--primary);
+            animation: slideInRight 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-bar {
+                flex-direction: column;
+            }
+            
+            .filter-bar select,
+            .filter-bar input,
+            .filter-bar .btn {
+                width: 100%;
+            }
+            
+            th, td {
+                padding: 0.75rem;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 1rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Capstone<span>Sync</span></h2>
+                <p>Adviser & Panel Portal</p>
+                <div class="user-badge">IT Department</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="../adviser/dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="../adviser/groups.html"><i class="fas fa-users"></i> My Groups</a>
+                <a href="../adviser/submissions.html" class="active"><i class="fas fa-check-double"></i> Submissions Review</a>
+                <a href="../adviser/progress.html"><i class="fas fa-chart-line"></i> Progress Monitoring</a>
+                <a href="../adviser/title-approval.html"><i class="fas fa-file-signature"></i> Title Approval</a>
+                <a href="../adviser/evaluations.html"><i class="fas fa-star"></i> Evaluations</a>
+                <a href="../adviser/schedule.html"><i class="fas fa-calendar"></i> Schedule</a>
+                <a href="../adviser/reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
+                <a href="../adviser/notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="../adviser/profile.html"><i class="fas fa-user"></i> Profile</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-nav">
+                <div class="page-title">
+                    <h1>Submissions Review</h1>
+                    <p>Review and provide feedback on IT student submissions</p>
+                </div>
+                <div class="user-area">
+                    <div class="notif-icon" onclick="window.location.href='../adviser/notifications.html'">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge-icon">4</span>
+                    </div>
+                    <div class="profile-icon" onclick="window.location.href='../adviser/profile.html'">
+                        <i class="fas fa-user-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3><i class="fas fa-clock"></i> Pending Review</h3>
+                    <h2 id="pendingCount">8</h2>
+                    <p>Requires your attention</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-spinner"></i> Under Review</h3>
+                    <h2 id="underReviewCount">3</h2>
+                    <p>In progress</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-check-circle"></i> Approved This Week</h3>
+                    <h2 id="approvedCount">12</h2>
+                    <p>↑ 2 from last week</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-hourglass-half"></i> Avg Review Time</h3>
+                    <h2 id="avgReviewTime">2.4 days</h2>
+                    <p>Target: 3 days</p>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-bar">
+                <select id="deptFilter">
+                    <option value="IT">IT Department</option>
+                </select>
+                <select id="typeFilter">
+                    <option value="all">All Types</option>
+                    <option value="Proposal">Proposal</option>
+                    <option value="Chapter 1">Chapter 1</option>
+                    <option value="Chapter 2">Chapter 2</option>
+                    <option value="Chapter 3">Chapter 3</option>
+                    <option value="Final Manuscript">Final Manuscript</option>
+                </select>
+                <select id="statusFilter">
+                    <option value="all">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="under-review">Under Review</option>
+                    <option value="approved">Approved</option>
+                    <option value="revision">Needs Revision</option>
+                </select>
+                <input type="text" id="searchInput" placeholder="Search by group or title...">
+                <button class="btn btn-outline" onclick="resetFilters()">
+                    <i class="fas fa-undo"></i> Reset
+                </button>
+                <button class="btn btn-primary" onclick="showModal('batchReviewModal')">
+                    <i class="fas fa-layer-group"></i> Batch Review
+                </button>
+                <button class="btn btn-outline" onclick="exportSubmissionsData()">
+                    <i class="fas fa-download"></i> Export
+                </button>
+            </div>
+
+            <!-- Submissions Table -->
+            <div class="table-container">
+                <div style="padding: 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="font-size: 1rem;"><i class="fas fa-file-alt"></i> Submission Queue</h3>
+                    <span class="status-badge status-warning" id="queueCount">6 Total</span>
+                </div>
+                <table id="submissionsTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;"><input type="checkbox" id="selectAll"></th>
+                            <th>Group</th>
+                            <th>Department</th>
+                            <th>Document Type</th>
+                            <th>Title</th>
+                            <th>Submitted</th>
+                            <th>Status</th>
+                            <th style="width: 140px;">Actions</th>
+                        </thead>
+                        <tbody id="submissionsTableBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination" id="pagination"></div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Review Modal -->
+    <div id="reviewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-check-double"></i> Review Submission</h3>
+                <button class="close-modal" onclick="closeModal('reviewModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="reviewContent">
+                    <!-- Dynamic content -->
+                </div>
+                <div class="form-group">
+                    <label>Review Decision</label>
+                    <select id="reviewDecision" class="form-control">
+                        <option value="approved">✅ Approve - Ready for next stage</option>
+                        <option value="revision">🔄 Request Revision - Minor changes needed</option>
+                        <option value="major-revision">⚠️ Major Revision - Significant changes required</option>
+                        <option value="reject">❌ Reject - Not acceptable</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Feedback / Comments</label>
+                    <textarea id="reviewComments" rows="6" placeholder="Provide detailed feedback for the students..."></textarea>
+                    <small style="color: var(--text-light);">Be specific about what needs improvement and why.</small>
+                </div>
+                <div class="form-group">
+                    <label>Internal Notes (Private)</label>
+                    <textarea id="internalNotes" rows="3" placeholder="Notes only visible to you..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox">
+                        <input type="checkbox" id="notifyStudent" checked>
+                        <span>Notify students via email</span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>Attach File (Optional)</label>
+                    <input type="file" id="reviewAttachment">
+                    <small style="color: var(--text-light);">Max file size: 10MB</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="submitReview()"><i class="fas fa-paper-plane"></i> Submit Review</button>
+                <button class="btn btn-outline" onclick="saveDraft()"><i class="fas fa-save"></i> Save Draft</button>
+                <button class="btn btn-outline" onclick="closeModal('reviewModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Batch Review Modal -->
+    <div id="batchReviewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-layer-group"></i> Batch Review</h3>
+                <button class="close-modal" onclick="closeModal('batchReviewModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Selected Submissions</label>
+                    <div id="selectedCount" style="padding: 0.75rem; background: #F9FAFB; border-radius: 0.75rem; border: 1px solid var(--border);">
+                        0 submissions selected
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Apply Decision to All</label>
+                    <select id="batchDecision" class="form-control">
+                        <option value="approved">✅ Approve</option>
+                        <option value="revision">🔄 Request Revision</option>
+                        <option value="reject">❌ Reject</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Common Feedback</label>
+                    <textarea id="batchFeedback" rows="5" placeholder="Provide feedback that applies to all selected submissions..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox">
+                        <input type="checkbox" id="batchNotify" checked>
+                        <span>Notify all affected groups</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="submitBatchReview()"><i class="fas fa-check-double"></i> Process Batch</button>
+                <button class="btn btn-outline" onclick="closeModal('batchReviewModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="adviser-student-sync.js"></script>
+    <script>
+        // Submission Data
+        const submissions = [
+            { id: 1, group: 'IT-2024-01', groupName: 'AI-Powered Learning System', dept: 'IT', type: 'Chapter 3', title: 'Methodology and Data Collection', submitted: 'Mar 24, 2026', status: 'pending', statusLabel: 'Pending', statusClass: 'status-pending', icon: 'fa-laptop-code' },
+            { id: 2, group: 'IT-2024-02', groupName: 'Capstone Submission Platform', dept: 'IT', type: 'Proposal', title: 'Project Scope Revision', submitted: 'Mar 23, 2026', status: 'pending', statusLabel: 'Pending', statusClass: 'status-pending', icon: 'fa-bolt' },
+            { id: 3, group: 'IT-2024-03', groupName: 'Campus Safety Tracker', dept: 'IT', type: 'Chapter 2', title: 'Related Work and System Review', submitted: 'Mar 22, 2026', status: 'under-review', statusLabel: 'Under Review', statusClass: 'status-warning', icon: 'fa-shield-halved' },
+            { id: 4, group: 'IT-2024-04', groupName: 'Smart Inventory Assistant', dept: 'IT', type: 'Final Manuscript', title: 'Deployment and Evaluation Report', submitted: 'Mar 20, 2026', status: 'approved', statusLabel: 'Approved', statusClass: 'status-approved', icon: 'fa-boxes-stacked' },
+            { id: 5, group: 'IT-2024-02', groupName: 'Capstone Submission Platform', dept: 'IT', type: 'Chapter 1', title: 'Introduction and Problem Statement', submitted: 'Mar 19, 2026', status: 'revision', statusLabel: 'Needs Revision', statusClass: 'status-revise', icon: 'fa-display' },
+            { id: 6, group: 'IT-2024-03', groupName: 'Campus Safety Tracker', dept: 'IT', type: 'Final Manuscript', title: 'Defense Readiness Packet', submitted: 'Mar 18, 2026', status: 'under-review', statusLabel: 'Under Review', statusClass: 'status-warning', icon: 'fa-lock' }
+        ];
+
+        let currentPage = 1;
+        const itemsPerPage = 5;
+        let selectedSubmissions = new Set();
+        let currentReview = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTable();
+            initializeFilters();
+            initializeSelectAll();
+            updateStats();
+        });
+
+        // Render table
+        function renderTable() {
+            const filtered = getFilteredSubmissions();
+            const totalPages = Math.ceil(filtered.length / itemsPerPage);
+            const start = (currentPage - 1) * itemsPerPage;
+            const paginated = filtered.slice(start, start + itemsPerPage);
+
+            const tbody = document.getElementById('submissionsTableBody');
+            if (!tbody) return;
+
+            if (paginated.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 3rem;">
+                            <i class="fas fa-inbox" style="font-size: 3rem; color: var(--text-light); margin-bottom: 1rem; display: block;"></i>
+                            <h3>No submissions found</h3>
+                            <p style="color: var(--text-light); margin-top: 0.5rem;">Try adjusting your filters or check back later</p>
+                            <button class="btn btn-outline" style="margin-top: 1rem;" onclick="resetFilters()">Clear Filters</button>
+                        </td>
+                    </tr>
+                `;
+                document.getElementById('pagination').innerHTML = '';
+                document.getElementById('queueCount').textContent = '0 Total';
+                return;
+            }
+
+            tbody.innerHTML = paginated.map(sub => `
+                <tr data-id="${sub.id}">
+                    <td><input type="checkbox" class="submission-checkbox" value="${sub.id}" ${selectedSubmissions.has(sub.id) ? 'checked' : ''}></td>
+                    <td>
+                        <strong>${escapeHtml(sub.group)}</strong><br>
+                        <small style="color: var(--text-light);">${escapeHtml(sub.groupName)}</small>
+                    </td>
+                    <td><span class="dept-badge">${escapeHtml(sub.dept)}</span></td>
+                    <td>${escapeHtml(sub.type)}</td>
+                    <td>${escapeHtml(sub.title)}</td>
+                    <td>${escapeHtml(sub.submitted)}</td>
+                    <td><span class="status-badge ${sub.statusClass}">${escapeHtml(sub.statusLabel)}</span></td>
+                    <td>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="btn btn-outline small" onclick="viewSubmission(${sub.id})" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            ${sub.status !== 'approved' ? `
+                                <button class="btn btn-primary small" onclick="openReviewModal(${sub.id})" title="Review">
+                                    <i class="fas fa-check-double"></i>
+                                </button>
+                            ` : `
+                                <button class="btn btn-outline small" onclick="viewFeedback(${sub.id})" title="View Feedback">
+                                    <i class="fas fa-comment"></i>
+                                </button>
+                            `}
+                            <button class="btn btn-outline small" onclick="downloadSubmission(${sub.id})" title="Download">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+
+            renderPagination(totalPages);
+            updateSelectedCount();
+            document.getElementById('queueCount').textContent = `${filtered.length} Total`;
+        }
+
+        // Get filtered submissions
+        function getFilteredSubmissions() {
+            const dept = document.getElementById('deptFilter')?.value || 'all';
+            const type = document.getElementById('typeFilter')?.value || 'all';
+            const status = document.getElementById('statusFilter')?.value || 'all';
+            const search = document.getElementById('searchInput')?.value.toLowerCase() || '';
+
+            return submissions.filter(sub => {
+                const deptMatch = dept === 'all' || sub.dept === dept;
+                const typeMatch = type === 'all' || sub.type === type;
+                const statusMatch = status === 'all' || sub.status === status;
+                const searchMatch = !search || 
+                    sub.group.toLowerCase().includes(search) ||
+                    sub.title.toLowerCase().includes(search) ||
+                    sub.groupName.toLowerCase().includes(search);
+                return deptMatch && typeMatch && statusMatch && searchMatch;
+            });
+        }
+
+        // Update statistics
+        function updateStats() {
+            const pending = submissions.filter(s => s.status === 'pending').length;
+            const underReview = submissions.filter(s => s.status === 'under-review').length;
+            const approved = submissions.filter(s => s.status === 'approved').length;
+            const reviewed = submissions.filter(s => s.status !== 'pending');
+            const avgTime = reviewed.length ? ((reviewed.reduce((sum, s) => sum + (s.reviewDays || 2), 0) / reviewed.length).toFixed(1)) : '0';
+            
+            document.getElementById('pendingCount').textContent = pending;
+            document.getElementById('underReviewCount').textContent = underReview;
+            document.getElementById('approvedCount').textContent = approved;
+            document.getElementById('avgReviewTime').textContent = `${avgTime} days`;
+        }
+
+        // Render pagination
+        function renderPagination(totalPages) {
+            const paginationDiv = document.getElementById('pagination');
+            if (!paginationDiv || totalPages <= 1) {
+                paginationDiv.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<button class="${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+            }
+            paginationDiv.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            renderTable();
+        }
+
+        // Filters
+        function initializeFilters() {
+            const filters = ['deptFilter', 'typeFilter', 'statusFilter', 'searchInput'];
+            filters.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('change', () => {
+                        currentPage = 1;
+                        renderTable();
+                    });
+                    if (element.tagName === 'INPUT') {
+                        element.addEventListener('input', () => {
+                            currentPage = 1;
+                            renderTable();
+                        });
+                    }
+                }
+            });
+        }
+
+        function resetFilters() {
+            document.getElementById('deptFilter').value = 'IT';
+            document.getElementById('typeFilter').value = 'all';
+            document.getElementById('statusFilter').value = 'all';
+            document.getElementById('searchInput').value = '';
+            currentPage = 1;
+            renderTable();
+            showNotification('Filters cleared', 'info');
+        }
+
+        // Select All
+        function initializeSelectAll() {
+            const selectAll = document.getElementById('selectAll');
+            if (selectAll) {
+                selectAll.addEventListener('change', function() {
+                    const checkboxes = document.querySelectorAll('.submission-checkbox');
+                    checkboxes.forEach(cb => {
+                        cb.checked = this.checked;
+                        const id = parseInt(cb.value);
+                        if (this.checked) {
+                            selectedSubmissions.add(id);
+                        } else {
+                            selectedSubmissions.delete(id);
+                        }
+                    });
+                    updateSelectedCount();
+                });
+            }
+        }
+
+        function updateSelectedCount() {
+            const count = selectedSubmissions.size;
+            const selectedCountDiv = document.getElementById('selectedCount');
+            if (selectedCountDiv) {
+                selectedCountDiv.innerHTML = `<i class="fas fa-check-circle"></i> ${count} submission${count !== 1 ? 's' : ''} selected`;
+            }
+        }
+
+        // View functions
+        function viewSubmission(id) {
+            const sub = submissions.find(s => s.id === id);
+            if (sub) {
+                showNotification(`Viewing: ${sub.group} - ${sub.title}`, 'info');
+            }
+        }
+
+        function viewFeedback(id) {
+            const sub = submissions.find(s => s.id === id);
+            if (sub) {
+                showNotification(`Loading feedback for ${sub.group}`, 'info');
+            }
+        }
+
+        function downloadSubmission(id) {
+            const sub = submissions.find(s => s.id === id);
+            if (sub) {
+                showNotification(`Downloading ${sub.type} - ${sub.group}`, 'success');
+            }
+        }
+
+        function exportSubmissionsData() {
+            const filtered = getFilteredSubmissions();
+            let csvData = [['Group', 'Project', 'Department', 'Type', 'Title', 'Submitted', 'Status']];
+            
+            filtered.forEach(sub => {
+                csvData.push([
+                    sub.group,
+                    sub.groupName,
+                    sub.dept,
+                    sub.type,
+                    sub.title,
+                    sub.submitted,
+                    sub.statusLabel
+                ]);
+            });
+            
+            const csvContent = csvData.map(row => row.join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `submissions_export_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotification('Data exported successfully', 'success');
+        }
+
+        // Review Modal
+        function openReviewModal(id) {
+            const sub = submissions.find(s => s.id === id);
+            if (!sub) return;
+            
+            currentReview = sub;
+            const modalContent = document.getElementById('reviewContent');
+            modalContent.innerHTML = `
+                <div style="background: #F9FAFB; padding: 1rem; border-radius: 0.75rem; margin-bottom: 1rem; border-left: 4px solid var(--primary);">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+                        <div><strong><i class="fas fa-users"></i> Group:</strong> ${escapeHtml(sub.group)}</div>
+                        <span class="dept-badge">${escapeHtml(sub.dept)}</span>
+                    </div>
+                    <div style="margin-bottom: 0.5rem;"><strong><i class="fas fa-file-alt"></i> Document:</strong> ${escapeHtml(sub.type)}</div>
+                    <div style="margin-bottom: 0.5rem;"><strong><i class="fas fa-heading"></i> Title:</strong> ${escapeHtml(sub.title)}</div>
+                    <div><strong><i class="fas fa-calendar"></i> Submitted:</strong> ${escapeHtml(sub.submitted)}</div>
+                </div>
+            `;
+            showModal('reviewModal');
+        }
+
+        function submitReview() {
+            const decision = document.getElementById('reviewDecision').value;
+            const comments = document.getElementById('reviewComments').value;
+            const internalNotes = document.getElementById('internalNotes').value;
+            const notifyStudent = document.getElementById('notifyStudent').checked;
+            
+            if (!comments.trim()) {
+                showNotification('Please provide feedback comments', 'error');
+                return;
+            }
+            
+            if (currentReview) {
+                const decisionText = document.getElementById('reviewDecision').options[document.getElementById('reviewDecision').selectedIndex].text;
+                let studentSynced = false;
+                
+                // Update status in local data
+                if (decision === 'approved') {
+                    currentReview.status = 'approved';
+                    currentReview.statusLabel = 'Approved';
+                    currentReview.statusClass = 'status-approved';
+                } else if (decision === 'revision' || decision === 'major-revision') {
+                    currentReview.status = 'revision';
+                    currentReview.statusLabel = 'Needs Revision';
+                    currentReview.statusClass = 'status-revise';
+                }
+
+                if (notifyStudent && window.adviserStudentSync) {
+                    studentSynced = window.adviserStudentSync.syncSubmissionReview({
+                        groupCode: currentReview.group,
+                        docType: currentReview.type,
+                        submissionTitle: currentReview.title,
+                        decision,
+                        comments,
+                        internalNotes,
+                        reviewedBy: 'Dr. Ricardo Cruz'
+                    });
+                }
+                
+                updateStats();
+                renderTable();
+                showNotification(`Review submitted for ${currentReview.group} - ${decisionText}${studentSynced ? ' | Student notified' : ''}`, 'success');
+            }
+            
+            closeModal('reviewModal');
+            document.getElementById('reviewComments').value = '';
+            document.getElementById('internalNotes').value = '';
+        }
+
+        function saveDraft() {
+            showNotification('Draft saved successfully', 'success');
+        }
+
+        // Batch Review
+        function submitBatchReview() {
+            const decision = document.getElementById('batchDecision').value;
+            const feedback = document.getElementById('batchFeedback').value;
+            const notifyStudent = document.getElementById('batchNotify').checked;
+            
+            if (selectedSubmissions.size === 0) {
+                showNotification('No submissions selected', 'error');
+                return;
+            }
+            
+            if (!feedback.trim()) {
+                showNotification('Please provide feedback for the batch', 'error');
+                return;
+            }
+            
+            selectedSubmissions.forEach(id => {
+                const sub = submissions.find(s => s.id === id);
+                if (sub && sub.status !== 'approved') {
+                    if (decision === 'approved') {
+                        sub.status = 'approved';
+                        sub.statusLabel = 'Approved';
+                        sub.statusClass = 'status-approved';
+                    } else if (decision === 'revision') {
+                        sub.status = 'revision';
+                        sub.statusLabel = 'Needs Revision';
+                        sub.statusClass = 'status-revise';
+                    }
+
+                    if (notifyStudent && window.adviserStudentSync) {
+                        window.adviserStudentSync.syncSubmissionReview({
+                            groupCode: sub.group,
+                            docType: sub.type,
+                            submissionTitle: sub.title,
+                            decision,
+                            comments: feedback,
+                            reviewedBy: 'Dr. Ricardo Cruz'
+                        });
+                    }
+                }
+            });
+            
+            showNotification(`Batch review completed for ${selectedSubmissions.size} submissions${notifyStudent ? ' | Matching students notified' : ''}`, 'success');
+            selectedSubmissions.clear();
+            updateStats();
+            closeModal('batchReviewModal');
+            renderTable();
+        }
+
+        // Modal functions
+        function showModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Helper functions
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}" 
+                   style="color: ${type === 'success' ? '#10B981' : type === 'error' ? '#EF4444' : '#800000'}; font-size: 1.1rem;"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(100px)';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Close modals on outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Escape key to close modals
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                document.querySelectorAll('.modal.show').forEach(modal => {
+                    modal.classList.remove('show');
+                });
+                document.body.style.overflow = '';
+            }
+        });
+    </script>
+    <script src="workspace-mode.js"></script>
+</body>
+</html>

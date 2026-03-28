@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - CapstoneSync</title>
+    <style>
+        :root {
+            --primary: #800000;
+            --primary-dark: #600000;
+            --primary-light: #9a2a2a;
+            --secondary: #D4AF37;
+            --secondary-dark: #b8941e;
+            --bg-light: #F9FAFB;
+            --card-white: #FFFFFF;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #3B82F6;
+            --border: #E5E7EB;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-light); color: var(--text-dark); line-height: 1.5; }
+
+        /* Dashboard Layout */
+        .dashboard-wrapper { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary) 100%);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+            z-index: 100;
+        }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
+        .sidebar-header { padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header h2 { color: white; font-size: 1.5rem; font-weight: 700; }
+        .sidebar-header span { color: var(--secondary); }
+        .sidebar-header p { font-size: 0.75rem; color: rgba(255,255,255,0.7); margin-top: 0.25rem; }
+        .user-badge {
+            margin-top: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            background: rgba(212,175,55,0.2);
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--secondary);
+            display: inline-block;
+            backdrop-filter: blur(4px);
+        }
+        .sidebar-nav { padding: 1rem 0; }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+            margin: 0.25rem 0;
+        }
+        .sidebar-nav a i { width: 1.25rem; font-size: 1.1rem; }
+        .sidebar-nav a:hover, .sidebar-nav a.active {
+            background: rgba(255,255,255,0.1);
+            border-left-color: var(--secondary);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content { flex: 1; margin-left: 280px; padding: 1.5rem 2rem 2rem; }
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .page-title h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .page-title p { color: var(--text-light); font-size: 0.875rem; margin-top: 0.25rem; }
+        .user-area { display: flex; gap: 1rem; align-items: center; }
+        .notif-icon, .profile-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+        }
+        .notif-icon:hover, .profile-icon:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .badge-icon {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: var(--card-white);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        .stat-card h3 { font-size: 0.875rem; color: var(--text-light); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+        .stat-card h2 { font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; font-weight: 800; }
+        .stat-card .trend-up { color: var(--success); font-size: 0.7rem; margin-left: 0.25rem; }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-bar select, .filter-bar input {
+            padding: 0.625rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-family: inherit;
+            font-size: 0.875rem;
+            background: white;
+            transition: var(--transition);
+        }
+        .filter-bar select:focus, .filter-bar input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(128,0,0,0.1);
+        }
+
+        /* Table Container */
+        .table-container {
+            background: white;
+            border-radius: 1rem;
+            overflow-x: auto;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: #F9FAFB; font-weight: 600; font-size: 0.875rem; }
+        tr:hover { background: #F9FAFB; }
+
+        /* Chart Bars */
+        .chart-container {
+            padding: 1.25rem;
+        }
+        .chart-item {
+            margin-bottom: 1.25rem;
+        }
+        .chart-item:last-child { margin-bottom: 0; }
+        .chart-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        .bar-container {
+            background: var(--border);
+            border-radius: 0.75rem;
+            overflow: hidden;
+            height: 2.5rem;
+        }
+        .bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 0.75rem;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 0.75rem;
+            transition: width 0.5s ease;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-family: inherit;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; transform: translateY(-1px); }
+        .btn-success { background: var(--success); color: white; }
+        .btn.small { padding: 0.375rem 0.75rem; font-size: 0.75rem; }
+
+        /* Badges */
+        .dept-badge {
+            background: var(--accent);
+            color: var(--primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .progress-badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 1rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .progress-high { background: #D1FAE5; color: #065F46; }
+        .progress-medium { background: #FEF3C7; color: #D97706; }
+        .progress-low { background: #FEE2E2; color: #DC2626; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(4px);
+        }
+        .modal.show { display: flex; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-content {
+            background: white;
+            border-radius: 1.25rem;
+            max-width: 550px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+            box-shadow: var(--shadow-xl);
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-header { 
+            padding: 1rem 1.25rem; 
+            border-bottom: 1px solid var(--border); 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            background: linear-gradient(135deg, #F9FAFB, #FFFFFF);
+        }
+        .modal-header h3 { font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+        .modal-body { padding: 1.25rem; }
+        .modal-footer { 
+            padding: 1rem 1.25rem; 
+            border-top: 1px solid var(--border); 
+            display: flex; 
+            justify-content: flex-end; 
+            gap: 0.75rem;
+            background: #F9FAFB;
+        }
+        .close-modal { 
+            background: none; 
+            border: none; 
+            font-size: 1.5rem; 
+            cursor: pointer; 
+            color: var(--text-light);
+            transition: var(--transition);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        .close-modal:hover { background: var(--danger); color: white; }
+
+        /* Form */
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.875rem; color: var(--text-dark); }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            font-family: inherit;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(128,0,0,0.1);
+        }
+        .checkbox { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; margin-bottom: 0.5rem; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+        /* Progress Container */
+        .progress-container {
+            background: var(--border);
+            border-radius: 1rem;
+            overflow: hidden;
+            height: 0.5rem;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            height: 100%;
+            border-radius: 1rem;
+            transition: width 0.3s ease;
+        }
+
+        /* Notification Toast */
+        .notification-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.25rem;
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow-lg);
+            z-index: 3000;
+            border-left: 4px solid var(--primary);
+            animation: slideInRight 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 1rem; }
+            .filter-bar { flex-direction: column; }
+            .filter-bar select, .filter-bar input, .filter-bar .btn { width: 100%; }
+            .form-row { grid-template-columns: 1fr; }
+            th, td { padding: 0.75rem; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Capstone<span>Sync</span></h2>
+                <p>Adviser & Panel Portal</p>
+                <div class="user-badge">IT Department</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="../adviser/dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="../adviser/groups.html"><i class="fas fa-users"></i> My Groups</a>
+                <a href="../adviser/submissions.html"><i class="fas fa-check-double"></i> Submissions Review</a>
+                <a href="../adviser/progress.html"><i class="fas fa-chart-line"></i> Progress Monitoring</a>
+                <a href="../adviser/title-approval.html"><i class="fas fa-file-signature"></i> Title Approval</a>
+                <a href="../adviser/evaluations.html"><i class="fas fa-star"></i> Evaluations</a>
+                <a href="../adviser/schedule.html"><i class="fas fa-calendar"></i> Schedule</a>
+                <a href="../adviser/reports.html" class="active"><i class="fas fa-chart-bar"></i> Reports</a>
+                <a href="../adviser/notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="../adviser/profile.html"><i class="fas fa-user"></i> Profile</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-nav">
+                <div class="page-title">
+                    <h1>Reports & Analytics</h1>
+                    <p>Generate reports on group performance and progress</p>
+                </div>
+                <div class="user-area">
+                    <div class="notif-icon" onclick="window.location.href='../adviser/notifications.html'">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge-icon">1</span>
+                    </div>
+                    <div class="profile-icon" onclick="window.location.href='../adviser/profile.html'">
+                        <i class="fas fa-user-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3><i class="fas fa-users"></i> Groups Supervised</h3>
+                    <h2>4</h2>
+                    <p>Active groups</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-user-graduate"></i> Total Students</h3>
+                    <h2>12</h2>
+                    <p>Across all groups</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-check-circle"></i> Completion Rate</h3>
+                    <h2>75%</h2>
+                    <div class="progress-container" style="margin-top: 0.75rem;">
+                        <div class="progress-fill" style="width:75%"></div>
+                    </div>
+                    <p style="margin-top: 0.5rem;">↑ 8% from last semester</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-star"></i> Average Grade</h3>
+                    <h2>1.8</h2>
+                    <p>B+ Average</p>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-bar">
+                <select id="deptFilter">
+                    <option value="IT">IT Department</option>
+                </select>
+                <select id="periodFilter" onchange="updatePeriod()">
+                    <option value="semester">This Semester</option>
+                    <option value="last-semester">Last Semester</option>
+                    <option value="year">Academic Year 2025-2026</option>
+                    <option value="custom">Custom Range</option>
+                </select>
+                <div id="customDateRange" style="display: none; display: flex; gap: 0.5rem;">
+                    <input type="date" id="customStartDate">
+                    <input type="date" id="customEndDate">
+                </div>
+                <button class="btn btn-primary" onclick="showModal('generateReportModal')">
+                    <i class="fas fa-chart-line"></i> Generate Report
+                </button>
+                <button class="btn btn-outline" onclick="exportData()">
+                    <i class="fas fa-download"></i> Export Data
+                </button>
+                <button class="btn btn-outline" onclick="scheduleReport()">
+                    <i class="fas fa-clock"></i> Schedule Report
+                </button>
+            </div>
+
+            <!-- Performance Chart -->
+            <div class="table-container">
+                <div style="padding: 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="font-size: 1rem;"><i class="fas fa-chart-bar"></i> Group Performance Comparison</h3>
+                    <span class="status-badge status-scheduled">Overall Average: 80%</span>
+                </div>
+                <div class="chart-container" id="performanceChart">
+                    <div class="chart-item">
+                        <div class="chart-label">
+                            <span>IT-2024-01 - AI-Powered Learning System</span>
+                            <span><strong>85%</strong> <span class="trend-up"><i class="fas fa-arrow-up"></i> +5%</span></span>
+                        </div>
+                        <div class="bar-container">
+                            <div class="bar" style="width: 85%">85%</div>
+                        </div>
+                    </div>
+                    <div class="chart-item">
+                        <div class="chart-label">
+                            <span>IT-2024-02 - Capstone Submission Platform</span>
+                            <span><strong>65%</strong> <span class="trend-up"><i class="fas fa-arrow-down" style="color: var(--danger);"></i> -3%</span></span>
+                        </div>
+                        <div class="bar-container">
+                            <div class="bar" style="width: 65%; background: linear-gradient(90deg, var(--warning), #f97316);">65%</div>
+                        </div>
+                    </div>
+                    <div class="chart-item">
+                        <div class="chart-label">
+                            <span>IT-2024-03 - Campus Safety Tracker</span>
+                            <span><strong>78%</strong> <span class="trend-up"><i class="fas fa-arrow-up"></i> +2%</span></span>
+                        </div>
+                        <div class="bar-container">
+                            <div class="bar" style="width: 78%">78%</div>
+                        </div>
+                    </div>
+                    <div class="chart-item">
+                        <div class="chart-label">
+                            <span>IT-2024-04 - Smart Inventory Assistant</span>
+                            <span><strong>92%</strong> <span class="trend-up"><i class="fas fa-arrow-up"></i> +8%</span></span>
+                        </div>
+                        <div class="bar-container">
+                            <div class="bar" style="width: 92%; background: linear-gradient(90deg, var(--success), #34d399);">92%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Report Table -->
+            <div class="table-container">
+                <div style="padding: 1rem; border-bottom: 1px solid var(--border);">
+                    <h3 style="font-size: 1rem;"><i class="fas fa-table"></i> Group Progress Summary</h3>
+                </div>
+                <table id="progressTable">
+                    <thead>
+                        <tr>
+                            <th>Group</th>
+                            <th>Department</th>
+                            <th>Proposal</th>
+                            <th>Chapter 1-2</th>
+                            <th>Chapter 3</th>
+                            <th>Defense</th>
+                            <th>Overall</th>
+                            <th>Grade</th>
+                        </thead>
+                    <tbody id="progressTableBody">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                 </>
+            </div>
+
+            <!-- Submission Analytics & Feedback Summary -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3><i class="fas fa-chart-line"></i> Submission Trends</h3>
+                    <div style="margin-top: 1rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>Jan 2026</span>
+                            <span><strong>8 submissions</strong></span>
+                        </div>
+                        <div class="progress-container" style="margin-bottom: 0.75rem;">
+                            <div class="progress-fill" style="width: 53%"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>Feb 2026</span>
+                            <span><strong>12 submissions</strong> <span style="color: var(--success);">↑50%</span></span>
+                        </div>
+                        <div class="progress-container" style="margin-bottom: 0.75rem;">
+                            <div class="progress-fill" style="width: 80%"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>Mar 2026</span>
+                            <span><strong>15 submissions</strong> <span style="color: var(--success);">↑25%</span></span>
+                        </div>
+                        <div class="progress-container" style="margin-bottom: 0.75rem;">
+                            <div class="progress-fill" style="width: 100%"></div>
+                        </div>
+                        <p style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border);">On-time Rate: <strong>85%</strong></p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-comment"></i> Feedback Summary</h3>
+                    <div style="margin-top: 1rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>Average Response Time</span>
+                            <span><strong>2.4 days</strong></span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>Feedback Sent</span>
+                            <span><strong>24 items</strong></span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>Student Satisfaction</span>
+                            <span><strong>4.2/5</strong> <i class="fas fa-star" style="color: var(--secondary);"></i></span>
+                        </div>
+                        <div class="progress-container" style="margin: 0.75rem 0;">
+                            <div class="progress-fill" style="width: 84%"></div>
+                        </div>
+                        <div style="margin-top: 0.75rem; background: #F9FAFB; border-radius: 0.5rem; padding: 0.75rem;">
+                            <i class="fas fa-quote-left" style="color: var(--secondary); margin-right: 0.5rem;"></i>
+                            <small>"Very helpful and detailed feedback. The comments helped us improve significantly."</small>
+                            <div style="margin-top: 0.5rem; font-size: 0.7rem; color: var(--text-light);">— Group A1 Student</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Report History -->
+            <div class="table-container">
+                <div style="padding: 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="font-size: 1rem;"><i class="fas fa-history"></i> Recent Reports</h3>
+                    <button class="btn btn-outline small" onclick="viewAllReports()">View All</button>
+                </div>
+                <div id="reportHistory" style="padding: 0.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border-bottom: 1px solid var(--border);">
+                        <div>
+                            <strong>Group Progress Report</strong>
+                            <p style="font-size: 0.75rem; color: var(--text-light);">Generated on Mar 25, 2026</p>
+                        </div>
+                        <button class="btn btn-outline small" onclick="downloadReport('progress')"><i class="fas fa-download"></i> Download</button>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border-bottom: 1px solid var(--border);">
+                        <div>
+                            <strong>Evaluation Summary</strong>
+                            <p style="font-size: 0.75rem; color: var(--text-light);">Generated on Mar 20, 2026</p>
+                        </div>
+                        <button class="btn btn-outline small" onclick="downloadReport('evaluation')"><i class="fas fa-download"></i> Download</button>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem;">
+                        <div>
+                            <strong>Submission Analytics</strong>
+                            <p style="font-size: 0.75rem; color: var(--text-light);">Generated on Mar 15, 2026</p>
+                        </div>
+                        <button class="btn btn-outline small" onclick="downloadReport('submission')"><i class="fas fa-download"></i> Download</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Generate Report Modal -->
+    <div id="generateReportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-chart-line"></i> Generate Report</h3>
+                <button class="close-modal" onclick="closeModal('generateReportModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Report Type</label>
+                    <select id="reportType">
+                        <option value="progress">📊 Group Progress Report</option>
+                        <option value="individual">👤 Individual Student Assessment</option>
+                        <option value="submissions">📄 Submission Summary</option>
+                        <option value="evaluations">⭐ Evaluation Summary</option>
+                        <option value="comprehensive">📑 Comprehensive Report</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Department</label>
+                    <select id="reportDept">
+                        <option value="IT">IT Department</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date Range</label>
+                    <div class="form-row">
+                        <input type="date" id="startDate" placeholder="Start Date">
+                        <input type="date" id="endDate" placeholder="End Date">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Include Sections</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                        <label class="checkbox"><input type="checkbox" id="includeProgress" checked> Progress Data</label>
+                        <label class="checkbox"><input type="checkbox" id="includeSubmissions" checked> Submission History</label>
+                        <label class="checkbox"><input type="checkbox" id="includeFeedback"> Feedback Comments</label>
+                        <label class="checkbox"><input type="checkbox" id="includeScores"> Evaluation Scores</label>
+                        <label class="checkbox"><input type="checkbox" id="includeCharts"> Performance Charts</label>
+                        <label class="checkbox"><input type="checkbox" id="includeRecommendations"> Recommendations</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Format</label>
+                    <select id="reportFormat">
+                        <option value="pdf">📄 PDF Document</option>
+                        <option value="excel">📊 Excel Spreadsheet</option>
+                        <option value="csv">📈 CSV File</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox">
+                        <input type="checkbox" id="emailReport">
+                        <span>Email report when ready</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="generateReport()"><i class="fas fa-download"></i> Generate Report</button>
+                <button class="btn btn-outline" onclick="closeModal('generateReportModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schedule Report Modal -->
+    <div id="scheduleReportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-clock"></i> Schedule Automated Report</h3>
+                <button class="close-modal" onclick="closeModal('scheduleReportModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Report Type</label>
+                    <select id="scheduleReportType">
+                        <option>Weekly Progress Summary</option>
+                        <option>Monthly Performance Report</option>
+                        <option>Quarterly Evaluation Summary</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Frequency</label>
+                    <select id="scheduleFrequency">
+                        <option>Weekly (Every Monday)</option>
+                        <option>Bi-weekly</option>
+                        <option>Monthly (1st of month)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Recipient Email</label>
+                    <input type="email" id="scheduleEmail" placeholder="recipient@example.com">
+                </div>
+                <div class="form-group">
+                    <label class="checkbox">
+                        <input type="checkbox" id="includeAttachments">
+                        <span>Include data attachments</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveSchedule()">Schedule Report</button>
+                <button class="btn btn-outline" onclick="closeModal('scheduleReportModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Progress Data
+        const groupsProgress = [
+            { id: 'A1', code: 'IT-2024-01', title: 'AI-Powered Learning System', dept: 'IT', proposal: 92, ch1_2: 88, ch3: 75, defense: 0, overall: 85, grade: '1.5' },
+            { id: 'B2', code: 'IT-2024-02', title: 'Capstone Submission Platform', dept: 'IT', proposal: 85, ch1_2: 70, ch3: 45, defense: 0, overall: 65, grade: '2.2' },
+            { id: 'C3', code: 'IT-2024-03', title: 'Campus Safety Tracker', dept: 'IT', proposal: 90, ch1_2: 85, ch3: 60, defense: 0, overall: 78, grade: '1.8' },
+            { id: 'D4', code: 'IT-2024-04', title: 'Smart Inventory Assistant', dept: 'IT', proposal: 95, ch1_2: 92, ch3: 88, defense: 90, overall: 92, grade: '1.2' }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderProgressTable();
+            initializeFilters();
+            initializePeriodFilter();
+        });
+
+        function renderProgressTable() {
+            const dept = document.getElementById('deptFilter')?.value || 'all';
+            const filtered = groupsProgress.filter(g => dept === 'all' || g.dept === dept);
+
+            const tbody = document.getElementById('progressTableBody');
+            if (!tbody) return;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 3rem;"><i class="fas fa-chart-line" style="font-size: 2rem; color: var(--text-light); margin-bottom: 0.5rem; display: block;"></i>No data available</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(group => `
+                <tr>
+                    <td><strong>${escapeHtml(group.code)}</strong><br><small style="color: var(--text-light);">${escapeHtml(group.title)}</small> </tr
+                    <td><span class="dept-badge">${escapeHtml(group.dept)}</span> </tr
+                    <td><span class="progress-badge ${getProgressClass(group.proposal)}">${group.proposal}%</span></td>
+                    <td><span class="progress-badge ${getProgressClass(group.ch1_2)}">${group.ch1_2}%</span></td>
+                    <td><span class="progress-badge ${getProgressClass(group.ch3)}">${group.ch3}%</span></td>
+                    <td>${group.defense > 0 ? `<span class="progress-badge ${getProgressClass(group.defense)}">${group.defense}%</span>` : 'Pending'}</td>
+                    <td><strong>${group.overall}%</strong></td>
+                    <td><strong>${escapeHtml(group.grade)}</strong></td>
+                </tr>
+            `).join('');
+        }
+
+        function getProgressClass(percentage) {
+            if (percentage >= 80) return 'progress-high';
+            if (percentage >= 50) return 'progress-medium';
+            return 'progress-low';
+        }
+
+        function initializeFilters() {
+            const deptFilter = document.getElementById('deptFilter');
+            if (deptFilter) {
+                deptFilter.addEventListener('change', renderProgressTable);
+            }
+        }
+
+        function initializePeriodFilter() {
+            const periodFilter = document.getElementById('periodFilter');
+            const customRange = document.getElementById('customDateRange');
+            if (periodFilter) {
+                periodFilter.addEventListener('change', function() {
+                    if (customRange) {
+                        customRange.style.display = this.value === 'custom' ? 'flex' : 'none';
+                    }
+                });
+            }
+        }
+
+        function updatePeriod() {
+            const period = document.getElementById('periodFilter').value;
+            const customRange = document.getElementById('customDateRange');
+            if (customRange) {
+                customRange.style.display = period === 'custom' ? 'flex' : 'none';
+            }
+            showToast(`Selected: ${document.getElementById('periodFilter').options[document.getElementById('periodFilter').selectedIndex].text}`, 'info');
+        }
+
+        function generateReport() {
+            const reportType = document.getElementById('reportType').options[document.getElementById('reportType').selectedIndex].text;
+            const dept = document.getElementById('reportDept').options[document.getElementById('reportDept').selectedIndex].text;
+            const format = document.getElementById('reportFormat').value.toUpperCase();
+            const emailReport = document.getElementById('emailReport')?.checked;
+
+            showToast(`Generating ${reportType} for ${dept} in ${format} format...`, 'info');
+            
+            setTimeout(() => {
+                showToast(`Report generated successfully!${emailReport ? ' A copy will be emailed to you.' : ' Download will start shortly.'}`, 'success');
+                closeModal('generateReportModal');
+                
+                // Simulate download
+                const link = document.createElement('a');
+                link.download = `capstone_report_${new Date().toISOString().slice(0,10)}.${format.toLowerCase()}`;
+                link.href = '#';
+                link.click();
+            }, 2000);
+        }
+
+        function exportData() {
+            const dept = document.getElementById('deptFilter')?.value || 'all';
+            const filtered = groupsProgress.filter(g => dept === 'all' || g.dept === dept);
+            
+            let csvData = [['Group Code', 'Project Title', 'Department', 'Proposal', 'Chapter 1-2', 'Chapter 3', 'Defense', 'Overall', 'Grade']];
+            
+            filtered.forEach(g => {
+                csvData.push([
+                    g.code,
+                    g.title,
+                    g.dept,
+                    `${g.proposal}%`,
+                    `${g.ch1_2}%`,
+                    `${g.ch3}%`,
+                    g.defense > 0 ? `${g.defense}%` : 'Pending',
+                    `${g.overall}%`,
+                    g.grade
+                ]);
+            });
+            
+            const csvContent = csvData.map(row => row.join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `progress_data_export_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Data exported successfully', 'success');
+        }
+
+        function scheduleReport() {
+            showModal('scheduleReportModal');
+        }
+
+        function saveSchedule() {
+            const reportType = document.getElementById('scheduleReportType').value;
+            const frequency = document.getElementById('scheduleFrequency').value;
+            const email = document.getElementById('scheduleEmail').value;
+            
+            if (!email) {
+                showToast('Please enter a recipient email address', 'error');
+                return;
+            }
+            
+            showToast(`${reportType} scheduled ${frequency.toLowerCase()} to ${email}`, 'success');
+            closeModal('scheduleReportModal');
+        }
+
+        function viewAllReports() {
+            showToast('Loading all reports...', 'info');
+        }
+
+        function downloadReport(type) {
+            showToast(`Downloading ${type} report...`, 'success');
+        }
+
+        function showModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+                
+                if (modalId === 'generateReportModal') {
+                    const today = new Date();
+                    const firstDay = new Date(today.getFullYear(), today.getMonth() - 2, 1);
+                    document.getElementById('startDate').value = firstDay.toISOString().slice(0,10);
+                    document.getElementById('endDate').value = today.toISOString().slice(0,10);
+                }
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = 'notification-toast';
+            toast.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}" 
+                   style="color: ${type === 'success' ? '#10B981' : type === 'error' ? '#EF4444' : '#800000'}; font-size: 1.1rem;"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                document.querySelectorAll('.modal.show').forEach(modal => {
+                    modal.classList.remove('show');
+                });
+                document.body.style.overflow = '';
+            }
+        });
+    </script>
+    <script src="workspace-mode.js"></script>
+</body>
+</html>

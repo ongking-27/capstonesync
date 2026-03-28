@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transferable Projects - Tech Transfer Office</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Capstone<span>Sync</span></h2>
+                <p>Technology Transfer Office</p>
+                <div class="user-badge">TTO</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="projects.html" class="active"><i class="fas fa-rocket"></i> Transferable Projects</a>
+                <a href="matching.html"><i class="fas fa-handshake"></i> Partner Matching</a>
+                <a href="deployment.html"><i class="fas fa-chart-line"></i> Deployment Tracking</a>
+                <a href="documents.html"><i class="fas fa-file-contract"></i> MOA / Documents</a>
+                <a href="impact.html"><i class="fas fa-chart-simple"></i> Impact Monitoring</a>
+                <a href="reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
+                <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-nav">
+                <div class="page-title">
+                    <h1>Transferable Projects</h1>
+                    <p>Innovative technologies ready for industry adoption</p>
+                </div>
+                <div class="user-area">
+                    <div class="notif-icon"><i class="fas fa-bell"></i><span class="badge-icon">3</span></div>
+                    <div class="profile-icon"><i class="fas fa-user-circle fa-2x"></i></div>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <select id="deptTransferProjFilter">
+                    <option>All Departments</option>
+                    <option>IT</option><option>MET</option><option>TCM</option><option>ESM</option><option>NAME</option>
+                </select>
+                <select id="trlFilter">
+                    <option>All TRL Levels</option>
+                    <option>TRL 7 - Prototype</option>
+                    <option>TRL 8 - Qualified</option>
+                    <option>TRL 9 - Commercial Ready</option>
+                </select>
+                <select id="ipStatusFilter">
+                    <option>All IP Status</option>
+                    <option>Patent Pending</option>
+                    <option>Patent Granted</option>
+                    <option>Copyright</option>
+                    <option>Open Source</option>
+                </select>
+                <input type="text" placeholder="Search by title or keywords...">
+                <button class="btn btn-primary" onclick="showModal('addTransferableModal')"><i class="fas fa-plus"></i> Add Project</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card"><h3>Ready for Transfer</h3><h2>12</h2><p>TRL 8-9</p></div>
+                <div class="stat-card"><h3>Under Evaluation</h3><h2>5</h2><p>IP Review</p></div>
+                <div class="stat-card"><h3>Patents Filed</h3><h2>3</h2><p>Pending/Granted</p></div>
+                <div class="stat-card"><h3>Licensed Technologies</h3><h2>8</h2><p>Active licenses</p></div>
+            </div>
+
+            <div class="features-grid" style="grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));">
+                <div class="feature-card">
+                    <div style="display: flex; justify-content: space-between;">
+                        <i class="fas fa-brain" style="font-size: 2rem; color: var(--primary);"></i>
+                        <span class="status-badge status-approved">TRL 8</span>
+                    </div>
+                    <h3>AI-Powered Inventory Management System</h3>
+                    <span class="dept-badge">IT Department</span>
+                    <p>Machine learning-based inventory forecasting with 94% accuracy. Reduces stockouts by 40%.</p>
+                    <div class="progress-container mt-2"><div class="progress-fill" style="width:95%"></div></div>
+                    <p><strong>IP Status:</strong> Patent Pending (Filed Jan 2024)</p>
+                    <p><strong>Development Team:</strong> Dr. Cruz, Santos, Reyes</p>
+                    <p><strong>Potential Partners:</strong> Retail, Logistics, Manufacturing</p>
+                    <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                        <button class="btn btn-primary" onclick="showModal('initiateTransferModal')">Initiate Transfer</button>
+                        <button class="btn btn-outline" onclick="showModal('viewTechDetailsModal')">Details</button>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <i class="fas fa-solar-panel" style="font-size: 2rem;"></i>
+                    <span class="status-badge status-approved">TRL 9</span>
+                    <h3>Smart Solar Energy Monitor</h3>
+                    <span class="dept-badge">MET Department</span>
+                    <p>IoT-based real-time solar panel efficiency monitoring with predictive maintenance.</p>
+                    <div class="progress-container mt-2"><div class="progress-fill" style="width:100%"></div></div>
+                    <p><strong>IP Status:</strong> Patent Granted (2023)</p>
+                    <p><strong>Development Team:</strong> Prof. Ramos, Reyes Group</p>
+                    <p><strong>Commercialized:</strong> GreenEnergy PH</p>
+                    <button class="btn btn-primary mt-2">View Licensing Options</button>
+                </div>
+
+                <div class="feature-card">
+                    <i class="fas fa-water" style="font-size: 2rem;"></i>
+                    <span class="status-badge status-approved">TRL 8</span>
+                    <h3>Marine Pollution Detection Drone</h3>
+                    <span class="dept-badge">NAME Department</span>
+                    <p>Autonomous drone system for detecting and mapping marine pollution using multispectral imaging.</p>
+                    <div class="progress-container mt-2"><div class="progress-fill" style="width:88%"></div></div>
+                    <p><strong>IP Status:</strong> Patent Pending</p>
+                    <p><strong>Development Team:</strong> Dr. Aquino, Lim Group</p>
+                    <button class="btn btn-primary mt-2">Request Evaluation</button>
+                </div>
+
+                <div class="feature-card">
+                    <i class="fas fa-leaf" style="font-size: 2rem;"></i>
+                    <span class="status-badge status-warning">TRL 7</span>
+                    <h3>Sustainable Agriculture IoT System</h3>
+                    <span class="dept-badge">ESM Department</span>
+                    <p>Automated irrigation and soil monitoring system with AI crop prediction.</p>
+                    <div class="progress-container mt-2"><div class="progress-fill" style="width:75%"></div></div>
+                    <p><strong>IP Status:</strong> Copyright Registered</p>
+                    <button class="btn btn-outline mt-2">Prepare for Transfer</button>
+                </div>
+            </div>
+
+            <div class="pagination">
+                <button class="active">1</button>
+                <button>2</button>
+                <button>3</button>
+                <button>Next</button>
+            </div>
+        </main>
+    </div>
+
+    <div id="initiateTransferModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Initiate Technology Transfer</h3><button class="close-modal">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label>Project</label><select><option>AI-Powered Inventory Management System</option></select></div>
+                <div class="form-group"><label>Transfer Type</label><select><option>License Agreement</option><option>Joint Development</option><option>Spin-off Company</option><option>Open Source Release</option></select></div>
+                <div class="form-group"><label>Target Partner / Beneficiary</label><select><option>New Partner</option><option>TechCorp Inc.</option><option>GreenEnergy PH</option></select></div>
+                <div class="form-group"><label>Proposed Terms</label><textarea rows="3"></textarea></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">Create Transfer Package</button><button class="btn btn-outline cancel-modal">Cancel</button></div>
+        </div>
+    </div>
+
+    <div id="viewTechDetailsModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header"><h3>Technology Details</h3><button class="close-modal">&times;</button></div>
+            <div class="modal-body">
+                <p><strong>Project:</strong> AI-Powered Inventory Management System</p>
+                <p><strong>Department:</strong> IT</p>
+                <p><strong>Technology Readiness:</strong> TRL 8 - System qualified through testing</p>
+                <p><strong>IP Status:</strong> Patent Application No. 2024-001234</p>
+                <p><strong>Key Features:</strong> Predictive analytics, real-time tracking, automated reordering</p>
+                <p><strong>Testing Results:</strong> 94% accuracy, 40% reduction in stockouts</p>
+                <p><strong>Documentation:</strong> Technical specs, user manual, API documentation available</p>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">Download Tech Package</button><button class="btn btn-outline close-modal">Close</button></div>
+        </div>
+    </div>
+
+    <div id="addTransferableModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Add Transferable Project</h3><button class="close-modal">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label>Project Title</label><input placeholder="Enter project title"></div>
+                <div class="form-group"><label>Department</label><select><option>IT</option><option>MET</option><option>TCM</option><option>ESM</option><option>NAME</option></select></div>
+                <div class="form-group"><label>TRL Level</label><select><option>TRL 7 - Prototype</option><option>TRL 8 - Qualified</option><option>TRL 9 - Commercial Ready</option></select></div>
+                <div class="form-group"><label>IP Status</label><select><option>Patent Pending</option><option>Patent Granted</option><option>Copyright</option><option>Open Source</option></select></div>
+                <div class="form-group"><label>Description</label><textarea rows="3"></textarea></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">Add to Catalog</button><button class="btn btn-outline cancel-modal">Cancel</button></div>
+        </div>
+    </div>
+    <script src="assets/js/main.js"></script>
+</body>
+</html>

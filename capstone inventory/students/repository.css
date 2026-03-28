@@ -1,0 +1,2132 @@
+body[data-student-page="repository"] {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body[data-student-page="repository"] button,
+        body[data-student-page="repository"] input,
+        body[data-student-page="repository"] select,
+        body[data-student-page="repository"] textarea,
+        body[data-student-page="repository"] a.btn {
+            font: inherit;
+        }
+
+        .repository-hero {
+            display: grid;
+            grid-template-columns: 1.4fr minmax(280px, 0.9fr);
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .repository-hero-card,
+        .repository-command-card,
+        .repository-result-shell,
+        .feature-card,
+        .dept-badge,
+        .status-badge {
+            border: 1px solid rgba(128, 0, 0, 0.08);
+            box-shadow: 0 20px 40px -34px rgba(15, 23, 42, 0.42);
+        }
+
+        .repository-hero-card,
+        .repository-command-card,
+        .feature-card {
+            background: white;
+            border-radius: 1.2rem;
+        }
+
+        .repository-hero-card {
+            padding: 1.35rem 1.45rem;
+        }
+
+        .repository-hero-card.is-primary {
+            background:
+                radial-gradient(circle at top right, rgba(255, 255, 255, 0.18), transparent 28%),
+                linear-gradient(135deg, rgba(128, 0, 0, 0.98), rgba(91, 12, 12, 0.96));
+            color: white;
+        }
+
+        .repository-hero-card.is-primary .section-kicker,
+        .repository-hero-card.is-primary p,
+        .repository-hero-card.is-primary .repository-hero-meta,
+        .repository-hero-card.is-primary .repository-action-note {
+            color: rgba(255, 255, 255, 0.86);
+        }
+
+        .section-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.38rem 0.72rem;
+            border-radius: 999px;
+            background: rgba(128, 0, 0, 0.06);
+            color: var(--primary);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .repository-hero-card.is-primary .section-kicker {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .repository-hero-card h2 {
+            margin: 0.9rem 0 0.5rem;
+            font-size: clamp(1.65rem, 2.2vw, 2.3rem);
+            line-height: 1.08;
+        }
+
+        .repository-hero-card p {
+            margin: 0;
+            color: var(--text-dark);
+            line-height: 1.65;
+        }
+
+        .repository-hero-meta,
+        .repository-hero-actions,
+        .repository-result-metrics,
+        .repository-card-metrics,
+        .repository-card-actions,
+        .repository-card-top,
+        .repository-card-footer,
+        .repository-keywords,
+        .repository-active-filters,
+        .repository-toggle-group,
+        .table-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .repository-meta-pill,
+        .filter-chip,
+        .keyword-chip,
+        .dept-badge,
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.4rem 0.82rem;
+            border-radius: 999px;
+            background: white;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .repository-meta-pill,
+        .dept-badge,
+        .keyword-chip,
+        .filter-chip {
+            color: var(--primary);
+        }
+
+        .status-approved {
+            background: rgba(22, 163, 74, 0.12);
+            color: #166534;
+            border-color: rgba(22, 163, 74, 0.2);
+        }
+
+        .status-pending {
+            background: rgba(212, 175, 55, 0.16);
+            color: #8a6500;
+            border-color: rgba(212, 175, 55, 0.26);
+        }
+
+        .repository-action-note {
+            display: block;
+            margin-top: 0.7rem;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .repository-command-card {
+            padding: 1.15rem 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .repository-command-head,
+        .repository-result-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .repository-command-head {
+            margin-bottom: 1rem;
+        }
+
+        .repository-command-head h3,
+        .repository-result-head h3 {
+            margin: 0.65rem 0 0.25rem;
+        }
+
+        .repository-command-head p,
+        .repository-result-head p {
+            margin: 0;
+            color: var(--text-light);
+        }
+
+        .repository-command-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr));
+            gap: 0.8rem;
+        }
+
+        .repository-search,
+        .repository-control,
+        .repository-toggle-btn {
+            min-height: 48px;
+            border: 1px solid rgba(15, 23, 42, 0.12);
+            border-radius: 0.95rem;
+            background: white;
+            color: var(--text-dark);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .repository-search {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0 0.95rem;
+        }
+
+        .repository-search input {
+            width: 100%;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: var(--text-dark);
+            font-size: 0.96rem;
+        }
+
+        .repository-control {
+            padding: 0 0.9rem;
+        }
+
+        .repository-toggle-btn,
+        .filter-chip,
+        .keyword-chip {
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .repository-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0 1rem;
+        }
+
+        .repository-toggle-btn.is-active,
+        .filter-chip.is-active,
+        .keyword-chip.is-active {
+            background: rgba(128, 0, 0, 0.08);
+            border-color: rgba(128, 0, 0, 0.18);
+            color: var(--primary);
+        }
+
+        .repository-result-shell {
+            background: white;
+            border-radius: 1.15rem;
+            padding: 1rem 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .repository-card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.1rem;
+        }
+
+        .feature-card {
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.95rem;
+        }
+
+        .feature-card h3,
+        .feature-card p {
+            margin: 0;
+        }
+
+        .repository-card-top,
+        .repository-card-footer,
+        .repository-card-metrics {
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .repository-card-summary {
+            color: var(--text-dark);
+            line-height: 1.65;
+        }
+
+        .repository-card-gap {
+            padding: 0.85rem 0.9rem;
+            border-radius: 0.95rem;
+            background: rgba(15, 23, 42, 0.03);
+        }
+
+        .repository-card-gap strong {
+            display: block;
+            margin-bottom: 0.25rem;
+            color: var(--primary);
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .repository-card-metric,
+        .repository-result-metric {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.38rem;
+            color: var(--text-light);
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .filterable-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .filterable-table th,
+        .filterable-table td {
+            padding: 0.95rem 1rem;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .table-title {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .table-title small {
+            color: var(--text-light);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+        }
+
+        .modal-copy p {
+            margin: 0.35rem 0 0;
+            color: var(--text-light);
+        }
+
+        .preview-modal-body {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .preview-panel {
+            padding: 1rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(128, 0, 0, 0.08);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 252, 247, 0.92));
+        }
+
+        .preview-panel h4 {
+            margin: 0 0 0.5rem;
+            color: var(--primary);
+        }
+
+        .preview-panel p {
+            margin: 0;
+            line-height: 1.65;
+            color: var(--text-dark);
+        }
+
+        @media (max-width: 1180px) {
+            .repository-hero,
+            .repository-command-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+.is-hidden {
+    display: none !important;
+}
+
+.record-shell {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .record-back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            width: fit-content;
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: none;
+            padding: 0.85rem 1rem;
+            border-radius: 1rem;
+            background:
+                linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(255, 248, 235, 0.88));
+            border: 1px solid rgba(128, 0, 0, 0.08);
+            box-shadow: 0 18px 36px -28px rgba(15, 23, 42, 0.4);
+        }
+
+        .record-hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
+            gap: 1.5rem;
+        }
+
+        .record-hero-card,
+        .detail-panel,
+        .record-stat-card,
+        .record-nav-card,
+        .detail-empty {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1.4rem;
+            border: 1px solid rgba(128, 0, 0, 0.08);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(252, 247, 240, 0.92));
+            box-shadow: 0 26px 55px -38px rgba(15, 23, 42, 0.48);
+        }
+
+        .record-hero-card {
+            padding: 1.6rem;
+        }
+
+        .record-hero-card.is-primary {
+            background:
+                radial-gradient(circle at top right, rgba(244, 226, 161, 0.3), transparent 30%),
+                linear-gradient(145deg, #6d1111 0%, #8a1818 55%, #4f0b0b 100%);
+            border: 0;
+            color: #fff;
+        }
+
+        .record-hero-card.is-primary::after {
+            content: "";
+            position: absolute;
+            inset: auto -40px -60px auto;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            filter: blur(2px);
+        }
+
+        .section-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.45rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.14);
+            color: inherit;
+            margin-bottom: 1rem;
+        }
+
+        .record-hero-card h2,
+        .detail-panel h3 {
+            margin: 0;
+            line-height: 1.18;
+        }
+
+        .record-hero-card h2 {
+            font-size: clamp(1.75rem, 3vw, 2.5rem);
+            max-width: 16ch;
+        }
+
+        .record-subtitle {
+            margin: 0.95rem 0 1.25rem;
+            color: rgba(255, 255, 255, 0.84);
+            max-width: 68ch;
+            line-height: 1.68;
+        }
+
+        .record-badge-row,
+        .record-hero-meta,
+        .record-hero-actions,
+        .record-stat-list,
+        .document-meta,
+        .chip-list,
+        .related-meta,
+        .preview-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .record-badge,
+        .record-meta-pill,
+        .document-meta span,
+        .related-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.62rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.14);
+            color: inherit;
+        }
+
+        .record-meta-pill {
+            background: rgba(255, 255, 255, 0.12);
+            color: rgba(255, 255, 255, 0.88);
+        }
+
+        .record-hero-actions {
+            margin-top: 1.35rem;
+        }
+
+        .record-hero-actions .btn {
+            min-width: 0;
+        }
+
+        .hero-side-stack,
+        .detail-column,
+        .detail-side-column {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .hero-side-card {
+            padding: 1.4rem;
+            border-radius: 1.25rem;
+            border: 1px solid rgba(128, 0, 0, 0.08);
+            background: rgba(255, 255, 255, 0.94);
+        }
+
+        .hero-side-card h3,
+        .hero-side-card h4,
+        .detail-panel h3,
+        .detail-panel h4 {
+            color: var(--text-dark);
+        }
+
+        .hero-side-card p,
+        .detail-panel p,
+        .detail-panel li,
+        .record-nav-card p {
+            color: var(--text-light);
+            line-height: 1.62;
+        }
+
+        .hero-side-card h3 {
+            margin: 0 0 1rem;
+            font-size: 1.05rem;
+        }
+
+        .record-stat-list {
+            margin-top: 1rem;
+        }
+
+        .record-stat-item {
+            flex: 1 1 120px;
+            min-width: 0;
+            padding: 0.95rem 1rem;
+            border-radius: 1rem;
+            background: linear-gradient(180deg, rgba(248, 250, 252, 1), rgba(252, 247, 240, 0.92));
+            border: 1px solid rgba(128, 0, 0, 0.08);
+        }
+
+        .record-stat-item strong,
+        .record-stat-card strong {
+            display: block;
+            color: var(--text-dark);
+            font-size: 1.22rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .record-stat-item span,
+        .record-stat-card span {
+            font-size: 0.82rem;
+            color: var(--text-light);
+        }
+
+        .record-stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        .record-stat-card {
+            padding: 1.2rem 1.15rem;
+        }
+
+        .record-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.9fr);
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .detail-panel {
+            padding: 1.45rem;
+        }
+
+        .detail-panel h3 {
+            font-size: 1.15rem;
+            margin-bottom: 0.95rem;
+        }
+
+        .detail-panel h4 {
+            margin: 0 0 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .panel-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        .meta-definition-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.9rem 1rem;
+            margin: 0;
+        }
+
+        .meta-definition-list div {
+            padding: 0.95rem 1rem;
+            border-radius: 1rem;
+            background: linear-gradient(180deg, rgba(249, 250, 251, 0.98), rgba(255, 248, 241, 0.95));
+            border: 1px solid rgba(128, 0, 0, 0.07);
+        }
+
+        .meta-definition-list dt {
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-light);
+            margin-bottom: 0.45rem;
+        }
+
+        .meta-definition-list dd {
+            margin: 0;
+            color: var(--text-dark);
+            font-weight: 600;
+            line-height: 1.45;
+        }
+
+        .author-list,
+        .detail-list,
+        .document-list,
+        .related-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .author-item,
+        .document-card,
+        .related-card {
+            padding: 1rem 1.05rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(128, 0, 0, 0.08);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(252, 249, 243, 0.95));
+        }
+
+        .author-item strong,
+        .document-card strong,
+        .related-card strong {
+            color: var(--text-dark);
+        }
+
+        .author-role,
+        .support-copy,
+        .document-hint {
+            font-size: 0.82rem;
+            color: var(--text-light);
+        }
+
+        .chip-list {
+            gap: 0.6rem;
+        }
+
+        .keyword-chip,
+        .focus-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.55rem 0.8rem;
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(128, 0, 0, 0.06), rgba(212, 175, 55, 0.12));
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.82rem;
+            border: 1px solid rgba(128, 0, 0, 0.08);
+        }
+
+        .detail-list li {
+            position: relative;
+            padding-left: 1.15rem;
+        }
+
+        .detail-list li::before {
+            content: "";
+            position: absolute;
+            top: 0.62rem;
+            left: 0;
+            width: 0.45rem;
+            height: 0.45rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--primary-light));
+        }
+
+        .document-card-top,
+        .related-card-top,
+        .record-nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.85rem;
+        }
+
+        .document-actions,
+        .related-actions,
+        .record-nav-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            margin-top: 1rem;
+        }
+
+        .related-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        .related-card p {
+            margin: 0.75rem 0 0;
+        }
+
+        .record-nav-card {
+            padding: 1.15rem;
+        }
+
+        .record-nav-card.disabled {
+            opacity: 0.58;
+        }
+
+        .record-nav-card.disabled .btn {
+            pointer-events: none;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.55rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .status-approved {
+            background: rgba(16, 185, 129, 0.12);
+            color: #047857;
+        }
+
+        .detail-empty {
+            padding: 2rem;
+        }
+
+        .detail-empty h2 {
+            margin: 0 0 0.75rem;
+            color: var(--text-dark);
+        }
+
+        .modal-content--wide {
+            width: min(980px, calc(100vw - 2rem));
+            max-width: 980px;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 1400;
+            overflow-y: auto;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .document-preview-shell {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .preview-meta-row {
+            margin-bottom: 0.25rem;
+        }
+
+        .preview-meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.52rem 0.78rem;
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(128, 0, 0, 0.06), rgba(212, 175, 55, 0.12));
+            color: var(--primary);
+            border: 1px solid rgba(128, 0, 0, 0.08);
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .document-preview-panel {
+            padding: 1rem 1.05rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(128, 0, 0, 0.08);
+            background: linear-gradient(180deg, rgba(249, 250, 251, 0.98), rgba(255, 248, 241, 0.95));
+        }
+
+        .document-preview-panel h4 {
+            margin: 0 0 0.75rem;
+            color: var(--text-dark);
+        }
+
+        .document-preview-panel p,
+        .document-preview-panel li {
+            color: var(--text-light);
+            line-height: 1.65;
+        }
+
+        .document-preview-panel ul {
+            margin: 0;
+            padding-left: 1rem;
+        }
+
+        .toast-message {
+            position: fixed;
+            right: 1.5rem;
+            bottom: 1.5rem;
+            z-index: 1200;
+            padding: 0.9rem 1rem;
+            border-radius: 1rem;
+            background: linear-gradient(145deg, #111827, #1f2937);
+            color: #fff;
+            font-size: 0.9rem;
+            box-shadow: 0 22px 40px -26px rgba(15, 23, 42, 0.8);
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            pointer-events: none;
+        }
+
+        .toast-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 1180px) {
+            .record-hero,
+            .record-layout,
+            .record-stat-grid,
+            .related-grid,
+            .panel-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 820px) {
+            .main-content {
+                padding: 1.25rem 1rem 1.5rem !important;
+            }
+
+            .record-hero-card,
+            .detail-panel,
+            .record-stat-card,
+            .record-nav-card {
+                padding: 1.1rem;
+            }
+
+            .meta-definition-list {
+                grid-template-columns: 1fr;
+            }
+
+            .record-hero-actions,
+            .document-actions,
+            .related-actions,
+            .record-nav-actions {
+                flex-direction: column;
+            }
+
+            .record-hero-actions .btn,
+            .document-actions .btn,
+            .related-actions .btn,
+            .record-nav-actions .btn {
+                width: 100%;
+            }
+        }
+
+        .repository-hero .section-kicker,
+        .repository-command-card .section-kicker,
+        .repository-result-shell .section-kicker {
+            background: rgba(128, 0, 0, 0.06);
+            color: var(--primary);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .record-shell .section-kicker,
+        .detail-empty .section-kicker {
+            background: rgba(255, 255, 255, 0.14);
+            color: inherit;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        /* ==========================================================================
+           UI/UX refinement layer
+           Keeps the existing maroon identity while improving spacing, hierarchy,
+           readability, interaction polish, and responsive behavior.
+        ========================================================================== */
+
+        body[data-student-page="repository"] {
+            background:
+                radial-gradient(circle at top, rgba(128, 0, 0, 0.06), transparent 28%),
+                linear-gradient(180deg, #f7f3f1 0%, #faf8f6 36%, #f3f4f6 100%);
+        }
+
+        body[data-student-page="repository"] .dashboard-wrapper {
+            align-items: stretch;
+        }
+
+        #repositoryListView,
+        #repositoryDetailView {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .repository-hero {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin-bottom: 0;
+            align-items: start;
+        }
+
+        .repository-hero-card,
+        .repository-command-card,
+        .repository-result-shell,
+        .feature-card,
+        .detail-panel,
+        .record-hero-card,
+        .record-stat-card,
+        .record-nav-card,
+        .detail-empty {
+            border-color: rgba(128, 0, 0, 0.07);
+            box-shadow: 0 26px 54px -38px rgba(15, 23, 42, 0.42);
+        }
+
+        .repository-hero-card,
+        .repository-command-card,
+        .repository-result-shell,
+        .feature-card {
+            border-radius: 1.45rem;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 249, 244, 0.95));
+        }
+
+        .repository-hero-card {
+            padding: 1.3rem 1.35rem;
+        }
+
+        .repository-hero-card.is-primary {
+            background:
+                radial-gradient(circle at top right, rgba(255, 255, 255, 0.18), transparent 28%),
+                linear-gradient(140deg, #6f1111 0%, #861616 52%, #4d0b0b 100%);
+        }
+
+        .repository-hero-card h2 {
+            margin: 0.8rem 0 0.5rem;
+            font-size: clamp(1.7rem, 2.2vw, 2.15rem);
+            line-height: 1.08;
+            letter-spacing: -0.04em;
+        }
+
+        .repository-hero-card p {
+            line-height: 1.62;
+            font-size: 0.9rem;
+        }
+
+        .repository-hero-actions {
+            margin-top: 1.35rem;
+            align-items: center;
+        }
+
+        .repository-hero-actions .btn,
+        .repository-card-actions .btn,
+        .table-actions .btn,
+        .document-actions .btn,
+        .related-actions .btn,
+        .record-nav-actions .btn,
+        .record-hero-actions .btn {
+            min-height: 42px;
+            border-radius: 1rem !important;
+            padding: 0.72rem 1rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.01em;
+        }
+
+        body[data-student-page="repository"] .btn.small,
+        body[data-student-page="repository"] button.btn.small {
+            min-height: 38px !important;
+            padding: 0.62rem 0.9rem !important;
+            font-size: 0.86rem !important;
+            border-radius: 0.92rem !important;
+        }
+
+        body[data-student-page="repository"] .btn-outline,
+        body[data-student-page="repository"] .btn-ghost {
+            background: rgba(255, 255, 255, 0.86) !important;
+            border-color: rgba(128, 0, 0, 0.12) !important;
+        }
+
+        body[data-student-page="repository"] .btn-outline:hover,
+        body[data-student-page="repository"] .btn-ghost:hover {
+            background: rgba(128, 0, 0, 0.05) !important;
+            border-color: rgba(128, 0, 0, 0.2) !important;
+        }
+
+        body[data-student-page="repository"] .btn-primary {
+            background: linear-gradient(135deg, #781212 0%, #971b1b 58%, #641010 100%) !important;
+            box-shadow: 0 18px 30px -22px rgba(123, 17, 17, 0.72) !important;
+        }
+
+        body[data-student-page="repository"] a.btn,
+        body[data-student-page="repository"] a.btn:link,
+        body[data-student-page="repository"] a.btn:visited {
+            text-decoration: none !important;
+        }
+
+        body[data-student-page="repository"] a.btn-primary,
+        body[data-student-page="repository"] a.btn-primary:link,
+        body[data-student-page="repository"] a.btn-primary:visited {
+            color: #fff !important;
+        }
+
+        body[data-student-page="repository"] a.btn-outline,
+        body[data-student-page="repository"] a.btn-outline:link,
+        body[data-student-page="repository"] a.btn-outline:visited {
+            color: var(--primary) !important;
+        }
+
+        .student-workspace-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.72rem;
+            margin-top: 0.85rem;
+        }
+
+        .student-workspace-card {
+            padding: 0.82rem 0.9rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(128, 0, 0, 0.08);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(252, 247, 240, 0.95));
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+        }
+
+        .student-workspace-label {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-light);
+        }
+
+        .student-workspace-value {
+            display: block;
+            margin-top: 0.28rem;
+            font-size: 1.3rem;
+            line-height: 1;
+            color: var(--primary);
+        }
+
+        .student-workspace-meta {
+            display: block;
+            margin-top: 0.26rem;
+            font-size: 0.76rem;
+            line-height: 1.45;
+            color: var(--text-light);
+        }
+
+        .repository-command-card {
+            position: relative;
+            overflow: hidden;
+            padding: 1.2rem 1.25rem 1.15rem;
+            margin-bottom: 0;
+            background:
+                radial-gradient(circle at top right, rgba(212, 175, 55, 0.08), transparent 24%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(253, 249, 245, 0.96));
+        }
+
+        .repository-command-head {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            margin-bottom: 1rem;
+            align-items: end;
+            gap: 0.9rem 1.1rem;
+        }
+
+        .repository-command-copy {
+            max-width: 38rem;
+        }
+
+        .repository-command-head h3,
+        .repository-result-head h3 {
+            margin: 0.55rem 0 0.28rem;
+            font-size: 1.05rem;
+            line-height: 1.26;
+            letter-spacing: -0.02em;
+        }
+
+        .repository-command-head p,
+        .repository-result-head p {
+            margin: 0;
+            line-height: 1.58;
+            font-size: 0.81rem;
+        }
+
+        .repository-result-metrics--status {
+            align-self: end;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.54rem 0.74rem;
+            border-radius: 0.92rem;
+            border: 1px solid rgba(128, 0, 0, 0.08);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(252, 248, 244, 0.92));
+            box-shadow: 0 16px 28px -26px rgba(15, 23, 42, 0.26);
+        }
+
+        .repository-command-grid {
+            grid-template-columns: minmax(0, 2.35fr) repeat(4, minmax(150px, 1fr));
+            gap: 0.7rem;
+            padding: 0.82rem;
+            border-radius: 1.18rem;
+            border: 1px solid rgba(128, 0, 0, 0.07);
+            background:
+                linear-gradient(180deg, rgba(128, 0, 0, 0.02), rgba(255, 255, 255, 0.86)),
+                rgba(255, 255, 255, 0.78);
+        }
+
+        .repository-search,
+        .repository-control,
+        .repository-toggle-btn {
+            min-height: 44px;
+            border-radius: 0.92rem;
+            border: 1px solid rgba(128, 0, 0, 0.1);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(252, 249, 246, 0.98));
+            box-shadow: 0 12px 22px -20px rgba(15, 23, 42, 0.24);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, background 0.25s ease;
+            box-sizing: border-box;
+        }
+
+        .repository-search {
+            padding: 0 0.88rem;
+            gap: 0.68rem;
+        }
+
+        .repository-search i {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.8rem;
+            height: 1.8rem;
+            border-radius: 0.64rem;
+            background: rgba(128, 0, 0, 0.06);
+            color: rgba(128, 0, 0, 0.74);
+            flex-shrink: 0;
+            font-size: 0.8rem;
+        }
+
+        .repository-search:focus-within,
+        .repository-control:focus,
+        .repository-toggle-btn:hover,
+        .repository-toggle-btn:focus-visible,
+        .filter-chip:hover,
+        .keyword-chip:hover {
+            border-color: rgba(128, 0, 0, 0.2);
+            box-shadow: 0 18px 30px -24px rgba(123, 17, 17, 0.38);
+            transform: translateY(-1px);
+        }
+
+        .repository-search input::placeholder {
+            color: #9ca3af;
+        }
+
+        .repository-search input,
+        .repository-control {
+            font-size: 0.91rem;
+            line-height: 1.2;
+        }
+
+        .repository-control {
+            padding: 0 0.88rem;
+            appearance: none;
+            background-image:
+                linear-gradient(45deg, transparent 50%, rgba(128, 0, 0, 0.72) 50%),
+                linear-gradient(135deg, rgba(128, 0, 0, 0.72) 50%, transparent 50%);
+            background-position:
+                calc(100% - 18px) calc(50% - 2px),
+                calc(100% - 12px) calc(50% - 2px);
+            background-size: 6px 6px, 6px 6px;
+            background-repeat: no-repeat;
+        }
+
+        .repository-toolbar-stack {
+            margin-top: 0.82rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.74rem;
+        }
+
+        .repository-toggle-group,
+        .repository-active-filters,
+        .repository-keywords {
+            gap: 0.5rem;
+        }
+
+        .repository-toggle-group {
+            align-items: center;
+            padding: 0.34rem;
+            border-radius: 0.92rem;
+            border: 1px solid rgba(128, 0, 0, 0.08);
+            background: linear-gradient(180deg, rgba(128, 0, 0, 0.03), rgba(255, 255, 255, 0.8));
+        }
+
+        .repository-toggle-btn {
+            min-height: 40px;
+            padding: 0 0.82rem;
+            font-weight: 700;
+            font-size: 0.79rem;
+            line-height: 1.1;
+            background: rgba(255, 255, 255, 0.92);
+        }
+
+        .repository-toggle-btn.is-active,
+        .filter-chip.is-active,
+        .keyword-chip.is-active {
+            background: linear-gradient(180deg, rgba(128, 0, 0, 0.1), rgba(212, 175, 55, 0.14));
+            border-color: rgba(128, 0, 0, 0.22);
+            color: var(--primary);
+            box-shadow: 0 18px 28px -24px rgba(123, 17, 17, 0.35);
+        }
+
+        #resetFiltersBtn {
+            margin-left: auto;
+        }
+
+        .repository-chip-shell {
+            display: grid;
+            gap: 0.72rem;
+        }
+
+        .repository-chip-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding: 0.72rem 0.82rem;
+            border-radius: 0.98rem;
+            border: 1px solid rgba(128, 0, 0, 0.08);
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .repository-chip-label {
+            font-size: 0.67rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #8b5e5e;
+        }
+
+        .repository-meta-pill,
+        .filter-chip,
+        .keyword-chip,
+        .dept-badge,
+        .status-badge,
+        .preview-meta-chip {
+            padding: 0.46rem 0.82rem;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            line-height: 1.15;
+            letter-spacing: 0.01em;
+        }
+
+        .keyword-chip {
+            background: linear-gradient(180deg, rgba(255, 252, 250, 0.98), rgba(252, 246, 241, 0.98));
+            border-color: rgba(128, 0, 0, 0.1);
+            box-shadow: 0 12px 22px -20px rgba(15, 23, 42, 0.18);
+        }
+
+        .filter-chip {
+            background: rgba(255, 255, 255, 0.86);
+            border: 1px dashed rgba(128, 0, 0, 0.16);
+            color: #7b1e1e;
+            box-shadow: none;
+        }
+
+        .filter-chip-action {
+            cursor: pointer;
+            appearance: none;
+            transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .filter-chip-action i:last-child {
+            font-size: 0.72rem;
+            opacity: 0.72;
+        }
+
+        .filter-chip-action:hover,
+        .filter-chip-action:focus-visible {
+            background: rgba(128, 0, 0, 0.08);
+            border-color: rgba(128, 0, 0, 0.22);
+            box-shadow: 0 14px 24px -22px rgba(123, 17, 17, 0.28);
+            transform: translateY(-1px);
+        }
+
+        .repository-active-filters .filter-chip:not(.is-active) {
+            background: rgba(128, 0, 0, 0.035);
+        }
+
+        .repository-result-metric {
+            font-size: 0.76rem;
+            font-weight: 700;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .repository-result-shell {
+            padding: 0.95rem 1.05rem;
+            margin-bottom: 0;
+        }
+
+        .feature-card {
+            position: relative;
+            overflow: hidden;
+            padding: 1.32rem;
+            gap: 1rem;
+            border-radius: 1.38rem;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .feature-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 4px;
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.45), rgba(128, 0, 0, 0.82));
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(128, 0, 0, 0.14);
+            box-shadow: 0 30px 56px -34px rgba(15, 23, 42, 0.5);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-card h3 {
+            font-size: 1.14rem;
+            line-height: 1.34;
+            letter-spacing: -0.02em;
+            color: var(--text-dark);
+        }
+
+        .repository-card-summary {
+            color: #374151;
+            font-size: 0.93rem;
+        }
+
+        .repository-card-gap {
+            padding: 0.95rem 1rem;
+            border-radius: 1.05rem;
+            background: linear-gradient(180deg, rgba(128, 0, 0, 0.04), rgba(255, 248, 241, 0.96));
+            border: 1px solid rgba(128, 0, 0, 0.06);
+        }
+
+        .repository-card-gap p {
+            line-height: 1.66;
+            color: var(--text-light);
+        }
+
+        .repository-card-metric,
+        .repository-result-metric {
+            font-size: 0.8rem;
+        }
+
+        /* Card action buttons: clear primary/secondary hierarchy with polished interaction */
+        .repository-card-actions {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+        }
+
+        .repository-card-actions .btn,
+        .repository-card-actions .btn.small {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            width: 132px;
+            flex: 0 0 auto;
+            height: 42px !important;
+            min-height: 42px !important;
+            min-width: 132px !important;
+            padding: 0 1rem !important;
+            font-size: 0.88rem !important;
+            font-weight: 700 !important;
+            line-height: 1 !important;
+            border-radius: 0.9rem !important;
+            border-width: 1px !important;
+            border-style: solid !important;
+            box-sizing: border-box !important;
+            white-space: nowrap;
+            text-decoration: none !important;
+            vertical-align: middle;
+            transition: all 0.2s ease !important;
+        }
+
+        .repository-card-actions .btn i,
+        .repository-card-actions .btn.small i {
+            font-size: 0.9rem;
+            line-height: 1;
+            flex: 0 0 auto;
+        }
+
+        .repository-card-actions .btn-outline.small,
+        .repository-card-actions .btn-primary.small {
+            width: 132px !important;
+            height: 42px !important;
+            min-height: 42px !important;
+            min-width: 132px !important;
+            padding: 0 1rem !important;
+            font-size: 0.88rem !important;
+            line-height: 1 !important;
+            border-radius: 0.9rem !important;
+            border-width: 1px !important;
+            border-style: solid !important;
+            box-sizing: border-box !important;
+        }
+
+        .repository-card-actions .btn-outline.small {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(250, 247, 242, 0.96)) !important;
+            border: 1px solid rgba(128, 0, 0, 0.14) !important;
+            color: var(--primary) !important;
+            box-shadow: 0 12px 22px -20px rgba(15, 23, 42, 0.22) !important;
+        }
+
+        .repository-card-actions .btn-outline.small:hover {
+            background: rgba(128, 0, 0, 0.05) !important;
+            border-color: rgba(128, 0, 0, 0.24) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 16px 24px -18px rgba(15, 23, 42, 0.26) !important;
+        }
+
+        .repository-card-actions .btn-primary.small {
+            background: linear-gradient(135deg, #7f1313 0%, #971b1b 58%, #671010 100%) !important;
+            border-color: rgba(128, 0, 0, 0.14) !important;
+            color: #fff !important;
+            box-shadow: 0 16px 26px -18px rgba(123, 17, 17, 0.42) !important;
+        }
+
+        .repository-card-actions .btn-primary.small:hover {
+            background: linear-gradient(135deg, #681010 0%, #851515 58%, #560c0c 100%) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 18px 30px -18px rgba(123, 17, 17, 0.5) !important;
+        }
+
+        .repository-card-actions .btn:active {
+            transform: scale(0.97) !important;
+        }
+
+        .repository-card-top .btn.small,
+        .table-actions .btn.small {
+            min-height: 36px !important;
+            padding: 0.56rem 0.82rem !important;
+            font-size: 0.83rem !important;
+        }
+
+        .repository-hero-actions .btn,
+        .record-hero-actions .btn {
+            min-height: 44px;
+            padding: 0.75rem 1.05rem !important;
+        }
+
+        /* Hero section polish: cleaner hierarchy, refined pills, stronger CTA row */
+        .repository-hero-card.is-primary {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        .repository-hero-card.is-primary::before {
+            content: "";
+            position: absolute;
+            inset: -18% auto auto 62%;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.14), transparent 68%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .repository-hero-card.is-primary::after {
+            content: "";
+            position: absolute;
+            inset: auto auto -34px -36px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.12), transparent 72%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .repository-hero-card.is-primary h2 {
+            max-width: 11.5ch;
+            text-wrap: balance;
+            font-size: clamp(1.8rem, 2.6vw, 2.3rem);
+            line-height: 1.08;
+        }
+
+        .repository-hero-card.is-primary > p {
+            max-width: 64ch;
+            font-size: 0.94rem;
+            line-height: 1.66;
+        }
+
+        .repository-hero-meta {
+            margin-top: 1rem;
+            gap: 0.58rem;
+        }
+
+        .repository-hero-card.is-primary .repository-meta-pill {
+            padding: 0.5rem 0.82rem;
+            background: rgba(255, 255, 255, 0.96);
+            color: var(--primary);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            box-shadow: 0 14px 24px -22px rgba(15, 23, 42, 0.28);
+            font-size: 0.76rem;
+        }
+
+        .repository-hero-card.is-primary .repository-meta-pill i {
+            color: rgba(128, 0, 0, 0.88);
+        }
+
+        .repository-hero-actions {
+            margin-top: 0.95rem;
+            gap: 0.6rem;
+        }
+
+        .repository-hero-actions .btn {
+            width: 176px;
+            height: 40px;
+            min-width: 176px;
+            min-height: 40px;
+            padding: 0 0.82rem !important;
+            border-radius: 0.9rem !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.84rem !important;
+            font-weight: 700 !important;
+            line-height: 1;
+            box-sizing: border-box !important;
+            transition: all 0.2s ease !important;
+        }
+
+        .repository-hero-actions .btn i {
+            font-size: 0.88rem;
+            margin-right: 0.42rem;
+            line-height: 1;
+        }
+
+        .repository-hero-actions .btn-outline {
+            background: rgba(255, 255, 255, 0.98) !important;
+            border: 1px solid rgba(128, 0, 0, 0.14) !important;
+            color: var(--primary) !important;
+            box-shadow: 0 18px 28px -24px rgba(15, 23, 42, 0.3) !important;
+        }
+
+        .repository-hero-actions .btn-outline:hover {
+            background: rgba(255, 255, 255, 1) !important;
+            border-color: rgba(128, 0, 0, 0.24) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 20px 30px -22px rgba(15, 23, 42, 0.34) !important;
+        }
+
+        .repository-hero-actions .btn-primary {
+            border: 1px solid rgba(128, 0, 0, 0.16) !important;
+            box-shadow: 0 18px 30px -22px rgba(123, 17, 17, 0.42) !important;
+        }
+
+        .repository-hero-actions .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 22px 32px -20px rgba(123, 17, 17, 0.48) !important;
+        }
+
+        .repository-hero-actions .btn-primary.is-active,
+        .repository-hero-actions #savedOnlyHeroBtn.is-active {
+            background: linear-gradient(135deg, #5f0f0f 0%, #7f1414 56%, #4d0a0a 100%) !important;
+            border-color: rgba(255, 255, 255, 0.08) !important;
+            box-shadow: 0 20px 34px -22px rgba(79, 11, 11, 0.56) !important;
+        }
+
+        .repository-action-note {
+            margin-top: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.64rem 0.82rem;
+            border-radius: 0.9rem;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.88) !important;
+            font-size: 0.82rem;
+            line-height: 1.5;
+        }
+
+        .repository-action-note::before {
+            content: "";
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 50%;
+            background: var(--secondary);
+            flex-shrink: 0;
+            box-shadow: 0 0 0 5px rgba(212, 175, 55, 0.12);
+        }
+
+        .repository-hero > .repository-hero-card:not(.is-primary) {
+            background:
+                radial-gradient(circle at top right, rgba(212, 175, 55, 0.08), transparent 28%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(252, 248, 243, 0.96));
+        }
+
+        .document-actions .btn,
+        .related-actions .btn,
+        .record-nav-actions .btn,
+        .table-actions .btn {
+            min-height: 40px;
+            padding: 0.66rem 0.94rem !important;
+            font-size: 0.88rem !important;
+        }
+
+        .table-container {
+            border-radius: 1.35rem;
+            overflow: auto;
+            border: 1px solid rgba(128, 0, 0, 0.08);
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 24px 42px -34px rgba(15, 23, 42, 0.42);
+        }
+
+        .filterable-table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .filterable-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background: linear-gradient(180deg, rgba(128, 0, 0, 0.06), rgba(255, 248, 241, 0.98));
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(91, 12, 12, 0.9);
+        }
+
+        .filterable-table tbody tr {
+            transition: background 0.22s ease;
+        }
+
+        .filterable-table tbody tr:hover {
+            background: rgba(128, 0, 0, 0.03);
+        }
+
+        .filterable-table th,
+        .filterable-table td {
+            padding: 1rem 1.05rem;
+        }
+
+        .table-title strong {
+            font-size: 0.98rem;
+            line-height: 1.45;
+        }
+
+        /* Detail view, modal, and interaction polish */
+
+        .record-shell {
+            gap: 1.5rem;
+        }
+
+        .record-back-link {
+            padding: 0.9rem 1.05rem;
+            border-radius: 1.05rem;
+            border-color: rgba(128, 0, 0, 0.1);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(252, 247, 240, 0.96));
+            transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+        }
+
+        .record-back-link:hover {
+            transform: translateY(-2px);
+            border-color: rgba(128, 0, 0, 0.16);
+            box-shadow: 0 20px 34px -26px rgba(15, 23, 42, 0.34);
+        }
+
+        .record-hero {
+            gap: 1.35rem;
+        }
+
+        .record-hero-card,
+        .detail-panel,
+        .record-stat-card,
+        .record-nav-card,
+        .detail-empty {
+            border-radius: 1.5rem;
+        }
+
+        .record-hero-card {
+            padding: 1.75rem;
+        }
+
+        .record-hero-card.is-primary {
+            background:
+                radial-gradient(circle at top right, rgba(244, 226, 161, 0.24), transparent 30%),
+                linear-gradient(145deg, #6e1010 0%, #881818 54%, #500b0b 100%);
+        }
+
+        .record-hero-card h2 {
+            font-size: clamp(2rem, 3vw, 2.7rem);
+            letter-spacing: -0.04em;
+        }
+
+        .record-subtitle {
+            font-size: 0.97rem;
+            line-height: 1.78;
+        }
+
+        .record-stat-card-top,
+        .detail-panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.85rem;
+        }
+
+        .record-stat-card-top {
+            margin-bottom: 0.82rem;
+            align-items: center;
+        }
+
+        .record-stat-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 0.8rem;
+            background: linear-gradient(180deg, rgba(128, 0, 0, 0.1), rgba(212, 175, 55, 0.14));
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .record-stat-label,
+        .detail-panel-kicker,
+        .detail-inline-label {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .record-stat-label {
+            color: #845555;
+        }
+
+        .hero-side-card,
+        .author-item,
+        .document-card,
+        .related-card,
+        .meta-definition-list div,
+        .document-preview-panel,
+        .preview-panel {
+            box-shadow: 0 18px 32px -28px rgba(15, 23, 42, 0.28);
+        }
+
+        .hero-side-card,
+        .detail-panel,
+        .record-nav-card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(252, 249, 244, 0.96));
+        }
+
+        .detail-panel {
+            padding: 1.55rem;
+        }
+
+        .detail-panel h3 {
+            font-size: 1.18rem;
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+        }
+
+        .detail-panel-head {
+            margin-bottom: 1rem;
+        }
+
+        .detail-panel-head h3 {
+            margin: 0.35rem 0 0;
+        }
+
+        .detail-panel-kicker {
+            color: #8b5e5e;
+        }
+
+        .detail-panel-copy {
+            max-width: 17rem;
+            margin: 0;
+            font-size: 0.8rem;
+            line-height: 1.56;
+            color: var(--text-light);
+        }
+
+        .panel-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.45rem 0.75rem;
+            border-radius: 999px;
+            border: 1px solid rgba(128, 0, 0, 0.1);
+            background: linear-gradient(180deg, rgba(128, 0, 0, 0.06), rgba(212, 175, 55, 0.08));
+            color: var(--primary);
+            font-size: 0.76rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .detail-panel p,
+        .detail-panel li,
+        .meta-definition-list dd {
+            line-height: 1.72;
+        }
+
+        .detail-reading-grid,
+        .impact-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .detail-reading-card,
+        .impact-card {
+            padding: 1.05rem 1.1rem;
+            border-radius: 1.08rem;
+            border: 1px solid rgba(128, 0, 0, 0.08);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(252, 248, 243, 0.96));
+            box-shadow: 0 18px 32px -28px rgba(15, 23, 42, 0.2);
+        }
+
+        .detail-reading-card--accent {
+            background:
+                radial-gradient(circle at top right, rgba(212, 175, 55, 0.12), transparent 32%),
+                linear-gradient(180deg, rgba(255, 250, 246, 0.98), rgba(251, 244, 239, 0.97));
+        }
+
+        .detail-reading-card h4 {
+            margin-bottom: 0.7rem;
+        }
+
+        .detail-inline-label {
+            color: #8b5e5e;
+            margin-bottom: 0.7rem;
+        }
+
+        .stack-block + .stack-block {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(128, 0, 0, 0.08);
+        }
+
+        .meta-definition-list--single {
+            grid-template-columns: 1fr;
+            margin-top: 0.82rem;
+        }
+
+        .impact-card .detail-list {
+            gap: 0.7rem;
+        }
+
+        .related-meta span {
+            white-space: nowrap;
+        }
+
+        .document-card,
+        .related-card,
+        .author-item,
+        .record-nav-card {
+            transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+        }
+
+        .document-card:hover,
+        .related-card:hover,
+        .author-item:hover,
+        .record-nav-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(128, 0, 0, 0.14);
+            box-shadow: 0 28px 42px -30px rgba(15, 23, 42, 0.36);
+        }
+
+        .empty-state,
+        .detail-empty {
+            padding: 3rem 1.35rem;
+            border-style: dashed;
+            border-width: 1px;
+            border-color: rgba(128, 0, 0, 0.12);
+            background:
+                radial-gradient(circle at top, rgba(128, 0, 0, 0.04), transparent 35%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(252, 249, 245, 0.95));
+        }
+
+        .empty-state i {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 4.4rem;
+            height: 4.4rem;
+            border-radius: 50%;
+            background: linear-gradient(180deg, rgba(128, 0, 0, 0.07), rgba(212, 175, 55, 0.1));
+            border: 1px solid rgba(128, 0, 0, 0.08);
+        }
+
+        .modal-content--wide {
+            max-height: calc(100vh - 2rem);
+        }
+
+        .modal-header {
+            padding: 1.2rem 1.35rem;
+        }
+
+        .modal-body {
+            padding: 1.25rem 1.35rem;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(250, 247, 242, 0.98));
+        }
+
+        .modal-footer {
+            padding: 1rem 1.35rem;
+        }
+
+        .modal-copy h3 {
+            letter-spacing: -0.02em;
+        }
+
+        .preview-panel,
+        .document-preview-panel {
+            border-radius: 1.1rem;
+        }
+
+        .toast-message {
+            position: fixed;
+            right: 1.35rem;
+            bottom: 1.35rem;
+            min-width: 250px;
+            max-width: 340px;
+            padding: 1rem 1.05rem 1rem 1.15rem;
+            border-radius: 1.1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: linear-gradient(145deg, rgba(17, 24, 39, 0.97), rgba(31, 41, 55, 0.95));
+            color: #fff;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            box-shadow: 0 28px 48px -30px rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(10px);
+        }
+
+        .toast-message::before {
+            content: "";
+            position: absolute;
+            top: 0.85rem;
+            bottom: 0.85rem;
+            left: 0.42rem;
+            width: 3px;
+            border-radius: 999px;
+            background: var(--secondary);
+        }
+
+        .toast-message[data-tone="info"]::before {
+            background: var(--info);
+        }
+
+        .toast-message[data-tone="warning"]::before {
+            background: var(--warning);
+        }
+
+        .toast-message[data-tone="success"]::before {
+            background: var(--secondary);
+        }
+
+        @media (max-width: 1240px) {
+            .repository-command-grid {
+                grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1fr));
+            }
+
+            .repository-search {
+                grid-column: 1 / -1;
+            }
+
+            #sortFilter {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .repository-result-metrics--status {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .repository-hero,
+            .record-hero,
+            .record-layout,
+            .record-stat-grid,
+            .panel-grid,
+            .impact-grid,
+            .related-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .student-workspace-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 860px) {
+            .repository-command-grid,
+            .student-workspace-grid,
+            .meta-definition-list {
+                grid-template-columns: 1fr;
+            }
+
+            #sortFilter {
+                grid-column: auto;
+            }
+
+            .repository-card-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-panel-head,
+            .record-stat-card-top {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .repository-toggle-group {
+                gap: 0.6rem;
+            }
+
+            .repository-toggle-btn {
+                flex: 1 1 calc(50% - 0.6rem);
+            }
+
+            #resetFiltersBtn {
+                margin-left: 0;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .repository-hero-card,
+            .repository-command-card,
+            .repository-result-shell,
+            .feature-card,
+            .record-hero-card,
+            .detail-panel,
+            .record-stat-card,
+            .record-nav-card,
+            .detail-empty {
+                padding: 1.15rem;
+            }
+
+            .repository-hero-actions,
+            .repository-card-actions,
+            .record-hero-actions,
+            .document-actions,
+            .related-actions,
+            .record-nav-actions {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .repository-card-actions .btn,
+            .record-hero-actions .btn,
+            .document-actions .btn,
+            .related-actions .btn,
+            .record-nav-actions .btn {
+                width: 100%;
+            }
+
+            .repository-toggle-btn {
+                flex-basis: 100%;
+            }
+
+            .repository-command-grid,
+            .repository-chip-section,
+            .detail-reading-card,
+            .impact-card {
+                padding: 0.78rem;
+            }
+
+            .repository-result-metrics--status {
+                padding: 0.62rem 0.7rem;
+            }
+
+            .toast-message {
+                left: 1rem;
+                right: 1rem;
+                max-width: none;
+                min-width: 0;
+            }
+        }

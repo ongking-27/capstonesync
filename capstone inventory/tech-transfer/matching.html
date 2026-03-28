@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partner Matching - Tech Transfer Office</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Capstone<span>Sync</span></h2>
+                <p>Technology Transfer Office</p>
+                <div class="user-badge">TTO</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="projects.html"><i class="fas fa-rocket"></i> Transferable Projects</a>
+                <a href="matching.html" class="active"><i class="fas fa-handshake"></i> Partner Matching</a>
+                <a href="deployment.html"><i class="fas fa-chart-line"></i> Deployment Tracking</a>
+                <a href="documents.html"><i class="fas fa-file-contract"></i> MOA / Documents</a>
+                <a href="impact.html"><i class="fas fa-chart-simple"></i> Impact Monitoring</a>
+                <a href="reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
+                <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-nav">
+                <div class="page-title">
+                    <h1>Partner Matching</h1>
+                    <p>Connect technologies with partners and beneficiaries</p>
+                </div>
+                <div class="user-area">
+                    <div class="notif-icon"><i class="fas fa-bell"></i></div>
+                    <div class="profile-icon"><i class="fas fa-user-circle fa-2x"></i></div>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <select id="industrySectorFilter">
+                    <option>All Sectors</option>
+                    <option>IT & Software</option>
+                    <option>Energy & Utilities</option>
+                    <option>Agriculture</option>
+                    <option>Marine & Maritime</option>
+                    <option>Healthcare</option>
+                </select>
+                <select id="partnerTypeFilter">
+                    <option>All Partner Types</option>
+                    <option>Large Enterprise</option>
+                    <option>SME</option>
+                    <option>Startup</option>
+                    <option>Government Agency</option>
+                </select>
+                <button class="btn btn-primary" onclick="showModal('aiMatchingModal')"><i class="fas fa-robot"></i> AI-Powered Matching</button>
+                <button class="btn btn-outline" onclick="showModal('addPartnerModal')"><i class="fas fa-plus"></i> Add Partner / Beneficiary</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card"><h3>Active Partners</h3><h2>15</h2></div>
+                <div class="stat-card"><h3>Potential Matches</h3><h2>8</h2></div>
+                <div class="stat-card"><h3>Pending Introductions</h3><h2>4</h2></div>
+                <div class="stat-card"><h3>Success Rate</h3><h2>73%</h2></div>
+            </div>
+
+            <div class="table-container" style="margin-bottom: 1.5rem;">
+                <div style="padding: 1rem;"><h3>Recommended Matches</h3></div>
+                <table>
+                    <thead>
+                        <tr><th>Technology</th><th>Department</th><th>Best Match Partner</th><th>Sector</th><th>Match Score</th><th>Status</th><th>Actions</th> </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>AI-Powered Inventory System</strong> <span class="dept-badge">IT</span>

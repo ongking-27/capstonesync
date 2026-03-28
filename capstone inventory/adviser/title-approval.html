@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Title Approval - CapstoneSync</title>
+    <style>
+        :root {
+            --primary: #800000;
+            --primary-dark: #600000;
+            --primary-light: #9a2a2a;
+            --secondary: #D4AF37;
+            --secondary-dark: #b8941e;
+            --bg-light: #F9FAFB;
+            --card-white: #FFFFFF;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #3B82F6;
+            --border: #E5E7EB;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-light); color: var(--text-dark); line-height: 1.5; }
+
+        /* Dashboard Layout */
+        .dashboard-wrapper { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary) 100%);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+            z-index: 100;
+        }
+        .sidebar-header { padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header h2 { color: white; font-size: 1.5rem; font-weight: 700; }
+        .sidebar-header span { color: var(--secondary); }
+        .sidebar-header p { font-size: 0.75rem; color: rgba(255,255,255,0.7); margin-top: 0.25rem; }
+        .user-badge {
+            margin-top: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            background: rgba(212,175,55,0.2);
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--secondary);
+            display: inline-block;
+        }
+        .sidebar-nav { padding: 1rem 0; }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+        }
+        .sidebar-nav a i { width: 1.25rem; }
+        .sidebar-nav a:hover, .sidebar-nav a.active {
+            background: rgba(255,255,255,0.1);
+            border-left-color: var(--secondary);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content { flex: 1; margin-left: 280px; padding: 1.5rem 2rem 2rem; }
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .page-title h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .page-title p { color: var(--text-light); font-size: 0.875rem; margin-top: 0.25rem; }
+        .user-area { display: flex; gap: 1rem; align-items: center; }
+        .notif-icon, .profile-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+        }
+        .badge-icon {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: var(--card-white);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        .stat-card h3 { font-size: 0.875rem; color: var(--text-light); margin-bottom: 0.5rem; }
+        .stat-card h2 { font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; font-weight: 800; }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-bar select, .filter-bar input {
+            padding: 0.625rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-family: inherit;
+            font-size: 0.875rem;
+            background: white;
+            transition: var(--transition);
+        }
+        .filter-bar select:focus, .filter-bar input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(128,0,0,0.1);
+        }
+
+        /* Table Container */
+        .table-container {
+            background: white;
+            border-radius: 1rem;
+            overflow-x: auto;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: #F9FAFB; font-weight: 600; font-size: 0.875rem; }
+        tr:hover { background: #F9FAFB; }
+
+        /* Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-pending { background: #FEF3C7; color: #D97706; }
+        .status-approved { background: #D1FAE5; color: #065F46; }
+        .status-revise { background: #FEE2E2; color: #DC2626; }
+        .status-rejected { background: #FEE2E2; color: #DC2626; }
+        .dept-badge {
+            background: var(--accent);
+            color: var(--primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .similarity-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .similarity-low { background: #D1FAE5; color: #065F46; }
+        .similarity-medium { background: #FEF3C7; color: #D97706; }
+        .similarity-high { background: #FEE2E2; color: #DC2626; }
+
+        /* Buttons */
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-family: inherit;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn.small { padding: 0.375rem 0.75rem; font-size: 0.75rem; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(4px);
+        }
+        .modal.show { display: flex; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            max-width: 700px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-header { padding: 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h3 { font-size: 1.125rem; font-weight: 600; }
+        .modal-body { padding: 1.25rem; }
+        .modal-footer { padding: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 0.5rem; }
+        .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-light); transition: var(--transition); }
+        .close-modal:hover { color: var(--danger); }
+
+        /* Form */
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.875rem; color: var(--text-dark); }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.625rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-family: inherit;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(128,0,0,0.1);
+        }
+        .checkbox { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+
+        /* Title Preview */
+        .title-preview {
+            background: #F9FAFB;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--secondary);
+        }
+        .title-preview h4 { font-size: 0.875rem; color: var(--text-light); margin-bottom: 0.5rem; }
+        .title-preview p { font-size: 0.95rem; font-weight: 500; }
+
+        /* Similarity Score Indicator */
+        .similarity-meter {
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            background: #F9FAFB;
+            border-radius: 0.5rem;
+        }
+        .similarity-meter .meter-bar {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+        .similarity-meter .meter-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+        .pagination button {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            background: white;
+            cursor: pointer;
+            border-radius: 0.5rem;
+            transition: var(--transition);
+        }
+        .pagination button:hover { background: var(--bg-light); border-color: var(--primary); }
+        .pagination button.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-light);
+        }
+        .empty-state i { font-size: 3rem; margin-bottom: 1rem; color: var(--primary); opacity: 0.5; }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 1rem; }
+            .filter-bar { flex-direction: column; }
+            .filter-bar select, .filter-bar input, .filter-bar .btn { width: 100%; }
+            th, td { padding: 0.75rem; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Capstone<span>Sync</span></h2>
+                <p>Adviser & Panel Portal</p>
+                <div class="user-badge">IT Department</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="../adviser/dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="../adviser/groups.html"><i class="fas fa-users"></i> My Groups</a>
+                <a href="../adviser/submissions.html"><i class="fas fa-check-double"></i> Submissions Review</a>
+                <a href="../adviser/progress.html"><i class="fas fa-chart-line"></i> Progress Monitoring</a>
+                <a href="../adviser/title-approval.html" class="active"><i class="fas fa-file-signature"></i> Title Approval</a>
+                <a href="../adviser/evaluations.html"><i class="fas fa-star"></i> Evaluations</a>
+                <a href="../adviser/schedule.html"><i class="fas fa-calendar"></i> Schedule</a>
+                <a href="../adviser/reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
+                <a href="../adviser/notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="../adviser/profile.html"><i class="fas fa-user"></i> Profile</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-nav">
+                <div class="page-title">
+                    <h1>Title Approval Management</h1>
+                    <p>Review and approve thesis/capstone project titles</p>
+                </div>
+                <div class="user-area">
+                    <div class="notif-icon">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge-icon">3</span>
+                    </div>
+                    <div class="profile-icon">
+                        <i class="fas fa-user-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3><i class="fas fa-clock"></i> Pending Approval</h3>
+                    <h2 id="pendingCount">5</h2>
+                    <p>Awaiting your review</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-check-circle"></i> Approved This Month</h3>
+                    <h2>12</h2>
+                    <p>↑ 3 from last month</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-edit"></i> Needs Revision</h3>
+                    <h2>3</h2>
+                    <p>Returned to students</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-copy"></i> Duplicate Check</h3>
+                    <h2>0</h2>
+                    <p>No duplicates found</p>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-bar">
+                <select id="deptFilter">
+                    <option value="IT">IT Department</option>
+                </select>
+                <select id="statusFilter">
+                    <option value="all">All Statuses</option>
+                    <option value="pending">Pending Review</option>
+                    <option value="approved">Approved</option>
+                    <option value="revision">Needs Revision</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+                <input type="text" id="searchInput" placeholder="Search by title, group, or students...">
+                <button class="btn btn-primary" onclick="showModal('newTitleModal')">
+                    <i class="fas fa-plus"></i> New Title Submission
+                </button>
+                <button class="btn btn-outline" onclick="resetFilters()">
+                    <i class="fas fa-undo"></i> Reset
+                </button>
+            </div>
+
+            <!-- Titles Table -->
+            <div class="table-container">
+                <table id="titlesTable">
+                    <thead>
+                        <tr>
+                            <th>Group</th>
+                            <th>Department</th>
+                            <th>Proposed Title</th>
+                            <th>Submitted</th>
+                            <th>Similarity</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </thead>
+                        <tbody id="titlesTableBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination" id="pagination"></div>
+
+                <!-- Guidelines Section -->
+                <div class="table-container">
+                    <div style="padding: 1rem; border-bottom: 1px solid var(--border);">
+                        <h3 style="font-size: 1rem;"><i class="fas fa-clipboard-list"></i> Title Approval Guidelines</h3>
+                    </div>
+                    <div style="padding: 1rem;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+                            <div style="background: #F9FAFB; padding: 1rem; border-radius: 0.75rem;">
+                                <i class="fas fa-check-circle" style="color: var(--success); margin-bottom: 0.5rem; display: inline-block;"></i>
+                                <h4 style="font-size: 0.875rem; margin-bottom: 0.5rem;">Approval Criteria</h4>
+                                <ul style="font-size: 0.75rem; color: var(--text-light); list-style: none; padding-left: 0;">
+                                    <li>• Clear and concise research focus</li>
+                                    <li>• Original contribution to the field</li>
+                                    <li>• Feasible within the timeline</li>
+                                    <li>• Aligned with department objectives</li>
+                                </ul>
+                            </div>
+                            <div style="background: #F9FAFB; padding: 1rem; border-radius: 0.75rem;">
+                                <i class="fas fa-chart-line" style="color: var(--warning); margin-bottom: 0.5rem; display: inline-block;"></i>
+                                <h4 style="font-size: 0.875rem; margin-bottom: 0.5rem;">Similarity Guidelines</h4>
+                                <ul style="font-size: 0.75rem; color: var(--text-light); list-style: none; padding-left: 0;">
+                                    <li>• Low (0-15%): Safe to approve</li>
+                                    <li>• Medium (15-25%): Review carefully</li>
+                                    <li>• High (25%+): Requires revision</li>
+                                </ul>
+                            </div>
+                            <div style="background: #F9FAFB; padding: 1rem; border-radius: 0.75rem;">
+                                <i class="fas fa-file-alt" style="color: var(--primary); margin-bottom: 0.5rem; display: inline-block;"></i>
+                                <h4 style="font-size: 0.875rem; margin-bottom: 0.5rem;">Required Documents</h4>
+                                <ul style="font-size: 0.75rem; color: var(--text-light); list-style: none; padding-left: 0;">
+                                    <li>• Title proposal form</li>
+                                    <li>• Similarity check report</li>
+                                    <li>• Endorsement from department</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Review Title Modal -->
+    <div id="reviewTitleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Title Approval Review</h3>
+                <button class="close-modal" onclick="closeModal('reviewTitleModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="reviewContent"></div>
+
+                <div class="form-group">
+                    <label>Decision</label>
+                    <select id="titleDecision" class="form-control">
+                        <option value="approved">✅ Approve Title</option>
+                        <option value="revision">🔄 Request Minor Revision</option>
+                        <option value="major-revision">📝 Request Major Revision</option>
+                        <option value="rejected">❌ Reject Title</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Comments / Feedback</label>
+                    <textarea id="titleComments" rows="4" placeholder="Provide detailed feedback on the proposed title..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Suggested Alternative Title (Optional)</label>
+                    <input type="text" id="suggestedTitle" placeholder="Enter suggested alternative title">
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox">
+                        <input type="checkbox" id="generateCertificate">
+                        <span>Generate Title Approval Certificate</span>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox">
+                        <input type="checkbox" id="notifyStudent" checked>
+                        <span>Notify students of decision</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="submitTitleDecision()">Submit Decision</button>
+                <button class="btn btn-outline" onclick="closeModal('reviewTitleModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Title Submission Modal -->
+    <div id="newTitleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>New Title Submission</h3>
+                <button class="close-modal" onclick="closeModal('newTitleModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Group</label>
+                    <select id="newTitleGroup">
+                        <option value="IT-2024-01">IT-2024-01 - AI-Powered Learning System</option>
+                        <option value="IT-2024-02">IT-2024-02 - Capstone Submission Platform</option>
+                        <option value="IT-2024-03">IT-2024-03 - Campus Safety Tracker</option>
+                        <option value="IT-2024-04">IT-2024-04 - Smart Inventory Assistant</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Proposed Title</label>
+                    <textarea id="newTitle" rows="3" placeholder="Enter the proposed thesis/capstone title..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Rationale (Optional)</label>
+                    <textarea id="titleRationale" rows="3" placeholder="Explain the rationale for this title..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox">
+                        <input type="checkbox" id="runSimilarityCheck" checked>
+                        <span>Run similarity check automatically</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="submitNewTitle()">Submit for Review</button>
+                <button class="btn btn-outline" onclick="closeModal('newTitleModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Certificate Modal -->
+    <div id="certificateModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Title Approval Certificate</h3>
+                <button class="close-modal" onclick="closeModal('certificateModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="certificateContent">
+                <!-- Certificate content will be populated -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="downloadCertificate()">Download PDF</button>
+                <button class="btn btn-outline" onclick="closeModal('certificateModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Title Data
+        let titles = [
+            { id: 1, group: 'IT-2024-01', groupName: 'AI-Powered Learning System', dept: 'IT', students: 'Santos, M., Dela Cruz, J., Reyes, A.', title: 'AI-Powered Learning Management System with Predictive Analytics for Student Success', submitted: 'Mar 10, 2026', similarity: 12, similarityLevel: 'low', status: 'pending', statusLabel: 'Pending Review', statusClass: 'status-pending' },
+            { id: 2, group: 'IT-2024-02', groupName: 'Capstone Submission Platform', dept: 'IT', students: 'Reyes, J., Tan, L., Dela Pena, K.', title: 'Workflow Automation for Capstone Submission Tracking and Adviser Reviews', submitted: 'Mar 8, 2026', similarity: 8, similarityLevel: 'low', status: 'revision', statusLabel: 'Needs Revision', statusClass: 'status-revise' },
+            { id: 3, group: 'IT-2024-03', groupName: 'Campus Safety Tracker', dept: 'IT', students: 'Cruz, A., Flores, M.', title: 'Campus Safety Tracker with Incident Mapping and Real-Time Alerts', submitted: 'Mar 5, 2026', similarity: 5, similarityLevel: 'low', status: 'approved', statusLabel: 'Approved', statusClass: 'status-approved' },
+            { id: 4, group: 'IT-2024-04', groupName: 'Smart Inventory Assistant', dept: 'IT', students: 'Tan, M., Ramos, L.', title: 'Smart Inventory Assistant for Laboratory Equipment Monitoring and Forecasting', submitted: 'Mar 3, 2026', similarity: 15, similarityLevel: 'medium', status: 'pending', statusLabel: 'Pending Review', statusClass: 'status-pending' },
+            { id: 5, group: 'IT-2024-05', groupName: 'Student Support Chatbot', dept: 'IT', students: 'Lim, S., Aquino, N.', title: 'Student Support Chatbot for Enrollment FAQs and Service Requests', submitted: 'Feb 28, 2026', similarity: 28, similarityLevel: 'high', status: 'rejected', statusLabel: 'Rejected', statusClass: 'status-rejected' }
+        ];
+
+        let currentPage = 1;
+        const itemsPerPage = 5;
+        let currentReviewTitle = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTitlesTable();
+            initializeFilters();
+            updatePendingCount();
+        });
+
+        function renderTitlesTable() {
+            const dept = document.getElementById('deptFilter')?.value || 'all';
+            const status = document.getElementById('statusFilter')?.value || 'all';
+            const search = document.getElementById('searchInput')?.value.toLowerCase() || '';
+
+            const filtered = titles.filter(t => {
+                const deptMatch = dept === 'all' || t.dept === dept;
+                const statusMatch = status === 'all' || t.status === status;
+                const searchMatch = !search || 
+                    t.title.toLowerCase().includes(search) ||
+                    t.group.toLowerCase().includes(search) ||
+                    t.students.toLowerCase().includes(search);
+                return deptMatch && statusMatch && searchMatch;
+            });
+
+            const start = (currentPage - 1) * itemsPerPage;
+            const paginated = filtered.slice(start, start + itemsPerPage);
+            const totalPages = Math.ceil(filtered.length / itemsPerPage);
+
+            const tbody = document.getElementById('titlesTableBody');
+            if (!tbody) return;
+
+            if (paginated.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <i class="fas fa-file-alt"></i>
+                            <h3>No title submissions found</h3>
+                            <p>Try adjusting your filters or submit a new title</p>
+                        </td>
+                    </tr>
+                `;
+                document.getElementById('pagination').innerHTML = '';
+                return;
+            }
+
+            tbody.innerHTML = paginated.map(title => `
+                <tr>
+                    <td>
+                        <strong>${escapeHtml(title.group)}</strong><br>
+                        <small style="color: var(--text-light);">${escapeHtml(title.groupName)}</small>
+                    </td>
+                    <td><span class="dept-badge">${escapeHtml(title.dept)}</span></td>
+                    <td style="max-width: 400px;">
+                        <div>${escapeHtml(title.title)}</div>
+                        <small style="color: var(--text-light);">${escapeHtml(title.students)}</small>
+                    </td>
+                    <td>${escapeHtml(title.submitted)}</td>
+                    <td>
+                        <span class="similarity-badge similarity-${title.similarityLevel}">
+                            ${title.similarity}% Similar
+                        </span>
+                    </td>
+                    <td><span class="status-badge ${title.statusClass}">${escapeHtml(title.statusLabel)}</span></td>
+                    <td>
+                        ${title.status !== 'approved' ? `
+                            <button class="btn btn-primary small" onclick="openReviewModal(${title.id})">
+                                <i class="fas fa-check-double"></i> Review
+                            </button>
+                        ` : `
+                            <button class="btn btn-outline small" onclick="viewCertificate(${title.id})">
+                                <i class="fas fa-file-pdf"></i> Certificate
+                            </button>
+                        `}
+                        ${title.status === 'approved' ? `
+                            <button class="btn btn-outline small" onclick="viewApprovalDetails(${title.id})">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                        ` : ''}
+                    </td>
+                </tr>
+            `).join('');
+
+            renderPagination(totalPages);
+        }
+
+        function renderPagination(totalPages) {
+            const paginationDiv = document.getElementById('pagination');
+            if (!paginationDiv || totalPages <= 1) {
+                paginationDiv.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<button class="${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+            }
+            paginationDiv.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            renderTitlesTable();
+        }
+
+        function initializeFilters() {
+            const filters = ['deptFilter', 'statusFilter', 'searchInput'];
+            filters.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('change', () => {
+                        currentPage = 1;
+                        renderTitlesTable();
+                    });
+                    if (element.tagName === 'INPUT') {
+                        element.addEventListener('input', () => {
+                            currentPage = 1;
+                            renderTitlesTable();
+                        });
+                    }
+                }
+            });
+        }
+
+        function resetFilters() {
+            document.getElementById('deptFilter').value = 'IT';
+            document.getElementById('statusFilter').value = 'all';
+            document.getElementById('searchInput').value = '';
+            currentPage = 1;
+            renderTitlesTable();
+            showNotification('Filters cleared', 'info');
+        }
+
+        function updatePendingCount() {
+            const pendingCount = titles.filter(t => t.status === 'pending').length;
+            const pendingElement = document.getElementById('pendingCount');
+            if (pendingElement) pendingElement.textContent = pendingCount;
+        }
+
+        function openReviewModal(id) {
+            const title = titles.find(t => t.id === id);
+            if (!title) return;
+
+            currentReviewTitle = title;
+            const reviewContent = document.getElementById('reviewContent');
+            reviewContent.innerHTML = `
+                <div class="title-preview">
+                    <h4><i class="fas fa-file-alt"></i> Proposed Title</h4>
+                    <p>${escapeHtml(title.title)}</p>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div><strong>Group:</strong> ${escapeHtml(title.group)}</div>
+                    <div><strong>Department:</strong> <span class="dept-badge">${escapeHtml(title.dept)}</span></div>
+                    <div><strong>Students:</strong> ${escapeHtml(title.students)}</div>
+                    <div><strong>Submitted:</strong> ${escapeHtml(title.submitted)}</div>
+                </div>
+                <div class="similarity-meter">
+                    <strong>Similarity Check</strong>
+                    <div style="display: flex; justify-content: space-between; margin-top: 0.25rem;">
+                        <span>${title.similarity}% similar to existing titles</span>
+                        <span class="similarity-badge similarity-${title.similarityLevel}">
+                            ${title.similarityLevel === 'low' ? 'Low Risk' : title.similarityLevel === 'medium' ? 'Medium Risk' : 'High Risk'}
+                        </span>
+                    </div>
+                    <div class="meter-bar">
+                        <div class="meter-fill" style="width: ${title.similarity}%; background: ${title.similarityLevel === 'low' ? '#10B981' : title.similarityLevel === 'medium' ? '#F59E0B' : '#EF4444'};"></div>
+                    </div>
+                </div>
+            `;
+
+            // Reset form
+            document.getElementById('titleDecision').value = 'approved';
+            document.getElementById('titleComments').value = '';
+            document.getElementById('suggestedTitle').value = '';
+            document.getElementById('generateCertificate').checked = title.status === 'approved';
+            document.getElementById('notifyStudent').checked = true;
+
+            showModal('reviewTitleModal');
+        }
+
+        function submitTitleDecision() {
+            if (!currentReviewTitle) return;
+
+            const decision = document.getElementById('titleDecision').value;
+            const comments = document.getElementById('titleComments').value;
+            const suggestedTitle = document.getElementById('suggestedTitle').value;
+            const generateCert = document.getElementById('generateCertificate').checked;
+            const notify = document.getElementById('notifyStudent').checked;
+
+            if (!comments.trim()) {
+                showNotification('Please provide feedback comments', 'error');
+                return;
+            }
+
+            const decisionLabels = {
+                approved: 'Approved',
+                revision: 'Minor Revision Requested',
+                'major-revision': 'Major Revision Requested',
+                rejected: 'Rejected'
+            };
+
+            // Update title status
+            if (decision === 'approved') {
+                currentReviewTitle.status = 'approved';
+                currentReviewTitle.statusLabel = 'Approved';
+                currentReviewTitle.statusClass = 'status-approved';
+            } else if (decision === 'revision' || decision === 'major-revision') {
+                currentReviewTitle.status = 'revision';
+                currentReviewTitle.statusLabel = 'Needs Revision';
+                currentReviewTitle.statusClass = 'status-revise';
+            } else if (decision === 'rejected') {
+                currentReviewTitle.status = 'rejected';
+                currentReviewTitle.statusLabel = 'Rejected';
+                currentReviewTitle.statusClass = 'status-rejected';
+            }
+
+            renderTitlesTable();
+            updatePendingCount();
+            closeModal('reviewTitleModal');
+
+            showNotification(`Title ${decisionLabels[decision]} for ${currentReviewTitle.group}`, 'success');
+
+            if (generateCert && decision === 'approved') {
+                setTimeout(() => {
+                    viewCertificate(currentReviewTitle.id);
+                }, 500);
+            }
+
+            currentReviewTitle = null;
+        }
+
+        function submitNewTitle() {
+            const groupSelect = document.getElementById('newTitleGroup');
+            const group = groupSelect.value;
+            const groupLabel = groupSelect.options[groupSelect.selectedIndex].text;
+            const titleText = document.getElementById('newTitle').value;
+            const rationale = document.getElementById('titleRationale').value;
+
+            if (!titleText.trim()) {
+                showNotification('Please enter a title', 'error');
+                return;
+            }
+
+            const newId = titles.length + 1;
+            const similarity = Math.floor(Math.random() * 20) + 5;
+            const similarityLevel = similarity < 15 ? 'low' : similarity < 25 ? 'medium' : 'high';
+
+            const newTitle = {
+                id: newId,
+                group: group,
+                groupName: groupLabel.split(' - ')[1] || group,
+                dept: 'IT',
+                students: 'New Submission',
+                title: titleText,
+                submitted: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                similarity: similarity,
+                similarityLevel: similarityLevel,
+                status: 'pending',
+                statusLabel: 'Pending Review',
+                statusClass: 'status-pending'
+            };
+
+            titles.unshift(newTitle);
+            renderTitlesTable();
+            updatePendingCount();
+            closeModal('newTitleModal');
+
+            showNotification(`Title submitted for ${group}`, 'success');
+
+            // Clear form
+            document.getElementById('newTitle').value = '';
+            document.getElementById('titleRationale').value = '';
+        }
+
+        function viewCertificate(id) {
+            const title = titles.find(t => t.id === id);
+            if (!title || title.status !== 'approved') return;
+
+            const certificateContent = document.getElementById('certificateContent');
+            certificateContent.innerHTML = `
+                <div style="text-align: center; padding: 1rem;">
+                    <i class="fas fa-certificate" style="font-size: 4rem; color: var(--secondary);"></i>
+                    <h2 style="margin: 1rem 0; color: var(--primary);">Title Approval Certificate</h2>
+                    <hr style="margin: 1rem 0;">
+                    <p>This is to certify that the following thesis/capstone project title has been approved:</p>
+                    <div style="background: #F9FAFB; padding: 1.5rem; margin: 1.5rem 0; border-radius: 0.75rem;">
+                        <p style="font-size: 1.1rem; font-weight: 600; color: var(--primary);">${escapeHtml(title.title)}</p>
+                    </div>
+                    <div style="text-align: left;">
+                        <p><strong>Group:</strong> ${escapeHtml(title.group)}</p>
+                        <p><strong>Department:</strong> ${escapeHtml(title.dept)}</p>
+                        <p><strong>Students:</strong> ${escapeHtml(title.students)}</p>
+                        <p><strong>Date Approved:</strong> ${new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
+                    </div>
+                    <hr style="margin: 1rem 0;">
+                    <div style="display: flex; justify-content: space-between; margin-top: 2rem;">
+                        <div style="text-align: center;">
+                            <p>_________________________</p>
+                            <p>Dr. Ricardo M. Cruz</p>
+                            <p style="font-size: 0.75rem;">Thesis Adviser</p>
+                        </div>
+                        <div style="text-align: center;">
+                            <p>_________________________</p>
+                            <p>Dr. Maria Santos</p>
+                            <p style="font-size: 0.75rem;">Department Chair</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            showModal('certificateModal');
+        }
+
+        function viewApprovalDetails(id) {
+            const title = titles.find(t => t.id === id);
+            if (title) {
+                showNotification(`Viewing approval details for ${title.group}`, 'info');
+            }
+        }
+
+        function downloadCertificate() {
+            showNotification('Downloading certificate...', 'info');
+            setTimeout(() => {
+                showNotification('Certificate downloaded successfully', 'success');
+            }, 1000);
+        }
+
+        function showModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 1rem;
+                background: white;
+                border-radius: 0.5rem;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                z-index: 3000;
+                border-left: 4px solid ${type === 'success' ? '#10B981' : type === 'error' ? '#EF4444' : '#800000'};
+                animation: slideInRight 0.3s ease;
+            `;
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}" 
+                       style="color: ${type === 'success' ? '#10B981' : type === 'error' ? '#EF4444' : '#800000'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        }
+    </script>
+    <script src="workspace-mode.js"></script>
+</body>
+</html>

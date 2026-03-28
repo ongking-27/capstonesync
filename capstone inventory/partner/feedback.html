@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback & Reports - Partner / Beneficiary</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Capstone<span>Sync</span></h2>
+                <p>Partner / Beneficiary Portal</p>
+                <div class="user-badge">TechCorp Inc.</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="projects.html"><i class="fas fa-search"></i> Browse Projects</a>
+                <a href="details.html"><i class="fas fa-info-circle"></i> Project Details</a>
+                <a href="request.html"><i class="fas fa-handshake"></i> Request Adoption</a>
+                <a href="requests.html"><i class="fas fa-list"></i> My Requests</a>
+                <a href="implementations.html"><i class="fas fa-microchip"></i> Active Implementations</a>
+                <a href="feedback.html" class="active"><i class="fas fa-comment"></i> Feedback & Reports</a>
+                <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-nav">
+                <div class="page-title">
+                    <h1>Feedback & Impact Reports</h1>
+                    <p>Share your experience and view technology impact assessments</p>
+                </div>
+                <div class="user-area">
+                    <div class="notif-icon"><i class="fas fa-bell"></i></div>
+                    <div class="profile-icon"><i class="fas fa-building fa-2x"></i></div>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <select><option>All Projects</option><option>AI Inventory System</option><option>Smart Solar Monitor</option></select>
+                <select><option>All Feedback Types</option><option>Implementation Feedback</option><option>Impact Assessment</option><option>Improvement Suggestions</option></select>
+                <button class="btn btn-primary" onclick="showModal('newFeedbackModal')"><i class="fas fa-plus"></i> Submit Feedback</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card"><h3>Feedback Submitted</h3><h2>5</h2></div>
+                <div class="stat-card"><h3>Impact Reports</h3><h2>2</h2></div>
+                <div class="stat-card"><h3>Suggestions Implemented</h3><h2>3</h2></div>
+                <div class="stat-card"><h3>Overall Satisfaction</h3><h2>4.8/5</h2></div>
+            </div>
+
+            <div class="table-container">
+                <div style="padding: 1rem;"><h3>Submitted Feedback</h3></div>
+                <div class="feedback-list" style="padding: 0 1rem 1rem 1rem;">
+                    <div class="feedback-card" style="border: 1px solid var(--border); border-radius: 0.75rem; padding: 1rem; margin-bottom: 1rem;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <strong><i class="fas fa-star" style="color: var(--secondary);"></i> Impact Assessment Report</strong>
+                            <span class="status-badge status-approved">Published</span>
+                        </div>
+                        <p><strong>Project:</strong> AI-Powered Inventory System</p>
+                        <p><strong>Date:</strong> February 10, 2024</p>
+                        <p>Initial implementation results show 35% reduction in stockouts and 28% decrease in excess inventory. The predictive analytics have been highly accurate (94%).</p>
+                        <div class="progress-container mt-2"><div class="progress-fill" style="width:94%"></div></div>
+                        <div style="margin-top: 0.5rem;">
+                            <button class="btn btn-outline small">View Full Report</button>
+                            <button class="btn btn-outline small">Download</button>
+                        </div>
+                    </div>
+
+                    <div class="feedback-card" style="border: 1px solid var(--border); border-radius: 0.75rem; padding: 1rem; margin-bottom: 1rem;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <strong><i class="fas fa-lightbulb"></i> Improvement Suggestion</strong>
+                            <span class="status-badge status-warning">Under Review</span>
+                        </div>
+                        <p><strong>Project:</strong> AI-Powered Inventory System</p>
+                        <p><strong>Date:</strong> February 5, 2024</p>
+                        <p>Suggestion: Add mobile app interface for warehouse staff to scan and update inventory in real-time.</p>
+                        <button class="btn btn-outline small">View Response</button>
+                    </div>
+
+                    <div class="feedback-card" style="border: 1px solid var(--border); border-radius: 0.75rem; padding: 1rem;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <strong><i class="fas fa-chart-line"></i> Implementation Feedback</strong>
+                            <span class="status-badge status-approved">Acknowledged</span>
+                        </div>
+                        <p><strong>Project:</strong> Smart Solar Energy Monitor</p>
+                        <p><strong>Date:</strong> February 1, 2024</p>
+                        <p>Setup process was smooth. The dashboard is intuitive. Would recommend adding more analytics features for energy consumption patterns.</p>
+                        <button class="btn btn-outline small">View Details</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container" style="margin-top: 1.5rem;">
+                <div style="padding: 1rem;"><h3>Impact Metrics Dashboard</h3></div>
+                <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr); padding: 1rem;">
+                    <div class="stat-card"><h3>Efficiency Gain</h3><h2>35%</h2><p>↑ from baseline</p></div>
+                    <div class="stat-card"><h3>Cost Reduction</h3><h2>28%</h2><p>Annual savings</p></div>
+                    <div class="stat-card"><h3>ROI</h3><h2>142%</h2><p>Projected 3-year</p></div>
+                    <div class="stat-card"><h3>User Adoption</h3><h2>89%</h2><p>Staff satisfaction</p></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="newFeedbackModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Submit Feedback</h3><button class="close-modal">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label>Project</label><select><option>AI-Powered Inventory System</option><option>Smart Solar Energy Monitor</option><option>Sustainable Agriculture System</option></select></div>
+                <div class="form-group"><label>Feedback Type</label><select><option>Implementation Feedback</option><option>Impact Assessment</option><option>Improvement Suggestion</option><option>Bug Report</option></select></div>
+                <div class="form-group"><label>Title</label><input placeholder="Brief summary of feedback"></div>
+                <div class="form-group"><label>Detailed Feedback</label><textarea rows="5"></textarea></div>
+                <div class="form-group"><label>Attach Supporting Data (Optional)</label><input type="file"></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">Submit Feedback</button><button class="btn btn-outline cancel-modal">Cancel</button></div>
+        </div>
+    </div>
+    <script src="assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress Monitoring - CapstoneSync</title>
+    <style>
+        :root {
+            --primary: #800000;
+            --primary-dark: #600000;
+            --primary-light: #9a2a2a;
+            --secondary: #D4AF37;
+            --bg-light: #F9FAFB;
+            --card-white: #FFFFFF;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #3B82F6;
+            --border: #E5E7EB;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-light); color: var(--text-dark); line-height: 1.5; }
+
+        /* Dashboard Layout */
+        .dashboard-wrapper { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary) 100%);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+            z-index: 100;
+        }
+        .sidebar-header { padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header h2 { color: white; font-size: 1.5rem; font-weight: 700; }
+        .sidebar-header span { color: var(--secondary); }
+        .sidebar-header p { font-size: 0.75rem; color: rgba(255,255,255,0.7); margin-top: 0.25rem; }
+        .user-badge {
+            margin-top: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            background: rgba(212,175,55,0.2);
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--secondary);
+            display: inline-block;
+        }
+        .sidebar-nav { padding: 1rem 0; }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+        }
+        .sidebar-nav a i { width: 1.25rem; }
+        .sidebar-nav a:hover, .sidebar-nav a.active {
+            background: rgba(255,255,255,0.1);
+            border-left-color: var(--secondary);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content { flex: 1; margin-left: 280px; padding: 1.5rem 2rem 2rem; }
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .page-title h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .page-title p { color: var(--text-light); font-size: 0.875rem; margin-top: 0.25rem; }
+        .user-area { display: flex; gap: 1rem; align-items: center; }
+        .notif-icon, .profile-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+        }
+        .badge-icon {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: var(--card-white);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        .stat-card h3 { font-size: 0.875rem; color: var(--text-light); margin-bottom: 0.5rem; }
+        .stat-card h2 { font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; font-weight: 800; }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-bar select, .filter-bar input {
+            padding: 0.625rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-family: inherit;
+            font-size: 0.875rem;
+            background: white;
+        }
+
+        /* Progress Cards */
+        .progress-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .progress-card {
+            background: var(--card-white);
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+        .progress-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        .progress-card-header {
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+        .progress-card-header h3 { font-size: 1rem; margin-bottom: 0.25rem; }
+        .progress-card-header p { font-size: 0.75rem; opacity: 0.9; }
+        .progress-card-body { padding: 1rem; }
+        .milestone-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .milestone-item:last-child { border-bottom: none; }
+        .milestone-name { font-size: 0.875rem; }
+        .milestone-status { font-size: 0.75rem; font-weight: 600; }
+        .status-complete { color: var(--success); }
+        .status-progress { color: var(--warning); }
+        .status-pending { color: var(--text-light); }
+
+        /* Table Container */
+        .table-container {
+            background: white;
+            border-radius: 1rem;
+            overflow-x: auto;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: #F9FAFB; font-weight: 600; font-size: 0.875rem; }
+
+        /* Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-on-track { background: #D1FAE5; color: #065F46; }
+        .status-at-risk { background: #FEF3C7; color: #D97706; }
+        .status-behind { background: #FEE2E2; color: #DC2626; }
+        .dept-badge {
+            background: var(--accent);
+            color: var(--primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-family: inherit;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn.small { padding: 0.375rem 0.75rem; font-size: 0.75rem; }
+
+        /* Progress Bar */
+        .progress-container { background: var(--border); border-radius: 1rem; overflow: hidden; height: 0.5rem; }
+        .progress-fill {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            height: 100%;
+            border-radius: 1rem;
+            transition: width 0.3s ease;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(4px);
+        }
+        .modal.show { display: flex; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-header { padding: 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h3 { font-size: 1.125rem; font-weight: 600; }
+        .modal-body { padding: 1rem; }
+        .modal-footer { padding: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 0.5rem; }
+        .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-light); }
+
+        /* Form */
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.875rem; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.625rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-family: inherit;
+            font-size: 0.875rem;
+        }
+        .checkbox { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+
+        /* Alert */
+        .alert-item {
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 1rem; }
+            .progress-cards { grid-template-columns: 1fr; }
+            .filter-bar { flex-direction: column; }
+            .filter-bar select, .filter-bar input, .filter-bar .btn { width: 100%; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Capstone<span>Sync</span></h2>
+                <p>Adviser & Panel Portal</p>
+                <div class="user-badge">IT Department</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="../adviser/dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="../adviser/groups.html"><i class="fas fa-users"></i> My Groups</a>
+                <a href="../adviser/submissions.html"><i class="fas fa-check-double"></i> Submissions Review</a>
+                <a href="../adviser/progress.html" class="active"><i class="fas fa-chart-line"></i> Progress Monitoring</a>
+                <a href="../adviser/title-approval.html"><i class="fas fa-file-signature"></i> Title Approval</a>
+                <a href="../adviser/evaluations.html"><i class="fas fa-star"></i> Evaluations</a>
+                <a href="../adviser/schedule.html"><i class="fas fa-calendar"></i> Schedule</a>
+                <a href="../adviser/reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
+                <a href="../adviser/notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="../adviser/profile.html"><i class="fas fa-user"></i> Profile</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-nav">
+                <div class="page-title">
+                    <h1>Progress Monitoring</h1>
+                    <p>Track and monitor project progress for your IT advisees</p>
+                </div>
+                <div class="user-area">
+                    <div class="notif-icon">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge-icon">2</span>
+                    </div>
+                    <div class="profile-icon">
+                        <i class="fas fa-user-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Groups Monitored</h3>
+                    <h2>4</h2>
+                    <p>Across 4 IT groups</p>
+                </div>
+                <div class="stat-card">
+                    <h3>On Track</h3>
+                    <h2>2</h2>
+                    <p>50% of groups</p>
+                </div>
+                <div class="stat-card">
+                    <h3>At Risk</h3>
+                    <h2>1</h2>
+                    <p>Needs intervention</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Average Progress</h3>
+                    <h2>68%</h2>
+                    <div class="progress-container"><div class="progress-fill" style="width:68%"></div></div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-bar">
+                <select id="deptFilter">
+                    <option value="IT">IT Department</option>
+                </select>
+                <select id="statusFilter">
+                    <option value="all">All Statuses</option>
+                    <option value="on-track">On Track</option>
+                    <option value="at-risk">At Risk</option>
+                    <option value="behind">Behind Schedule</option>
+                    <option value="completed">Completed</option>
+                </select>
+                <button class="btn btn-primary" onclick="showModal('progressReportModal')">
+                    <i class="fas fa-chart-line"></i> Generate Progress Report
+                </button>
+            </div>
+
+            <!-- Progress Cards -->
+            <div class="progress-cards" id="progressCards">
+                <!-- Populated by JavaScript -->
+            </div>
+
+            <!-- Milestone Tracking Table -->
+            <div class="table-container">
+                <div style="padding: 1rem; border-bottom: 1px solid var(--border);">
+                    <h3 style="font-size: 1rem;">Detailed Milestone Tracking</h3>
+                </div>
+                <table id="milestoneTable">
+                    <thead>
+                        <tr>
+                            <th>Group</th>
+                            <th>Department</th>
+                            <th>Proposal</th>
+                            <th>Chapter 1</th>
+                            <th>Chapter 2</th>
+                            <th>Chapter 3</th>
+                            <th>Final Defense</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="milestoneTableBody">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Risk Alerts -->
+            <div class="table-container">
+                <div style="padding: 1rem; border-bottom: 1px solid var(--border);">
+                    <h3 style="font-size: 1rem;"><i class="fas fa-exclamation-triangle" style="color: var(--danger);"></i> Risk Alerts</h3>
+                </div>
+                <div id="riskAlerts" style="padding: 1rem;">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Progress Report Modal -->
+    <div id="progressReportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Generate Progress Report</h3>
+                <button class="close-modal" onclick="closeModal('progressReportModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Department</label>
+                    <select id="reportDept">
+                        <option value="IT">IT Department</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date Range</label>
+                    <input type="month" id="reportMonth" value="2026-03">
+                </div>
+                <div class="form-group">
+                    <label>Include</label>
+                    <label class="checkbox"><input type="checkbox" id="includeMilestones" checked> Milestone Completion</label>
+                    <label class="checkbox"><input type="checkbox" id="includeRisk" checked> Risk Assessment</label>
+                    <label class="checkbox"><input type="checkbox" id="includeIndividual"> Individual Student Progress</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="generateReport()">Generate PDF</button>
+                <button class="btn btn-outline" onclick="closeModal('progressReportModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Group Progress Data
+        const groups = [
+            {
+                id: 'A1', code: 'IT-2024-01', title: 'AI-Powered Learning System', dept: 'IT',
+                progress: 75, status: 'on-track', statusLabel: 'On Track', statusClass: 'status-on-track',
+                milestones: { proposal: 100, chapter1: 100, chapter2: 100, chapter3: 65, defense: 30 },
+                nextMilestone: 'Chapter 3 Review', nextDate: 'Mar 28, 2026',
+                risk: null
+            },
+            {
+                id: 'B2', code: 'IT-2024-02', title: 'Capstone Submission Platform', dept: 'IT',
+                progress: 45, status: 'at-risk', statusLabel: 'At Risk', statusClass: 'status-at-risk',
+                milestones: { proposal: 100, chapter1: 100, chapter2: 40, chapter3: 20, defense: 0 },
+                nextMilestone: 'Data Collection', nextDate: 'Feb 25, 2026',
+                risk: 'Behind schedule on Chapter 2. Expected completion date was Feb 10, 2026.'
+            },
+            {
+                id: 'C3', code: 'IT-2024-03', title: 'Campus Safety Tracker', dept: 'IT',
+                progress: 60, status: 'on-track', statusLabel: 'On Track', statusClass: 'status-on-track',
+                milestones: { proposal: 100, chapter1: 100, chapter2: 85, chapter3: 25, defense: 0 },
+                nextMilestone: 'Security Review', nextDate: 'Mar 30, 2026',
+                risk: null
+            },
+            {
+                id: 'D4', code: 'IT-2024-04', title: 'Smart Inventory Assistant', dept: 'IT',
+                progress: 90, status: 'completed', statusLabel: 'Completed', statusClass: 'status-on-track',
+                milestones: { proposal: 100, chapter1: 100, chapter2: 100, chapter3: 100, defense: 100 },
+                nextMilestone: 'Final Defense', nextDate: 'Completed',
+                risk: null
+            }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderProgressCards();
+            renderMilestoneTable();
+            renderRiskAlerts();
+            initializeFilters();
+        });
+
+        function renderProgressCards() {
+            const dept = document.getElementById('deptFilter')?.value || 'all';
+            const status = document.getElementById('statusFilter')?.value || 'all';
+
+            const filtered = groups.filter(g => {
+                const deptMatch = dept === 'all' || g.dept === dept;
+                const statusMatch = status === 'all' || g.status === status;
+                return deptMatch && statusMatch;
+            });
+
+            const container = document.getElementById('progressCards');
+            if (!container) return;
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 3rem;">No groups match your filters</div>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(group => `
+                <div class="progress-card">
+                    <div class="progress-card-header">
+                        <h3>${escapeHtml(group.code)}</h3>
+                        <p>${escapeHtml(group.title)}</p>
+                    </div>
+                    <div class="progress-card-body">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                            <span class="dept-badge">${escapeHtml(group.dept)}</span>
+                            <span class="status-badge ${group.statusClass}">${escapeHtml(group.statusLabel)}</span>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.875rem; margin-bottom: 0.5rem;">
+                                <span>Overall Progress</span>
+                                <span><strong>${group.progress}%</strong></span>
+                            </div>
+                            <div class="progress-container">
+                                <div class="progress-fill" style="width: ${group.progress}%"></div>
+                            </div>
+                        </div>
+                        <div class="milestone-item">
+                            <span class="milestone-name">Next Milestone:</span>
+                            <span class="milestone-status">${escapeHtml(group.nextMilestone)}</span>
+                        </div>
+                        <div class="milestone-item">
+                            <span class="milestone-name">Target Date:</span>
+                            <span class="milestone-status">${escapeHtml(group.nextDate)}</span>
+                        </div>
+                        ${group.risk ? `
+                            <div class="milestone-item" style="background: #FEF3C7; margin-top: 0.5rem; border-radius: 0.5rem; padding: 0.5rem;">
+                                <i class="fas fa-exclamation-triangle" style="color: var(--warning);"></i>
+                                <span style="font-size: 0.75rem;">${escapeHtml(group.risk)}</span>
+                            </div>
+                        ` : ''}
+                        <div style="margin-top: 1rem;">
+                            <button class="btn btn-outline small" onclick="viewGroupProgress('${group.id}')">
+                                <i class="fas fa-chart-line"></i> View Details
+                            </button>
+                            ${group.status === 'at-risk' ? `
+                                <button class="btn btn-warning small" onclick="scheduleIntervention('${group.id}')">
+                                    <i class="fas fa-calendar-plus"></i> Schedule Intervention
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderMilestoneTable() {
+            const tbody = document.getElementById('milestoneTableBody');
+            if (!tbody) return;
+
+            tbody.innerHTML = groups.map(group => `
+                <tr>
+                    <td><strong>${escapeHtml(group.code)}</strong><br><small>${escapeHtml(group.title)}</small></td>
+                    <td><span class="dept-badge">${escapeHtml(group.dept)}</span></td>
+                    <td>${getMilestoneIcon(group.milestones.proposal)} ${group.milestones.proposal}%</td>
+                    <td>${getMilestoneIcon(group.milestones.chapter1)} ${group.milestones.chapter1}%</td>
+                    <td>${getMilestoneIcon(group.milestones.chapter2)} ${group.milestones.chapter2}%</td>
+                    <td>${getMilestoneIcon(group.milestones.chapter3)} ${group.milestones.chapter3}%</td>
+                    <td>${getMilestoneIcon(group.milestones.defense)} ${group.milestones.defense}%</td>
+                    <td>
+                        <button class="btn btn-outline small" onclick="updateProgress('${group.id}')">
+                            <i class="fas fa-edit"></i> Update
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getMilestoneIcon(percentage) {
+            if (percentage >= 100) return '<i class="fas fa-check-circle" style="color: var(--success);"></i>';
+            if (percentage > 0) return '<i class="fas fa-spinner fa-pulse" style="color: var(--warning);"></i>';
+            return '<i class="fas fa-clock" style="color: var(--text-light);"></i>';
+        }
+
+        function renderRiskAlerts() {
+            const riskGroups = groups.filter(g => g.risk);
+            const container = document.getElementById('riskAlerts');
+            if (!container) return;
+
+            if (riskGroups.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--text-light);"><i class="fas fa-check-circle" style="color: var(--success); font-size: 2rem; margin-bottom: 0.5rem; display: block;"></i>No risk alerts at this time</div>';
+                return;
+            }
+
+            container.innerHTML = riskGroups.map(group => `
+                <div class="alert-item" style="background: #FEE2E2;">
+                    <div>
+                        <strong>⚠️ ${escapeHtml(group.code)} - ${escapeHtml(group.title)}</strong>
+                        <p style="margin-top: 0.25rem; font-size: 0.875rem;">${escapeHtml(group.risk)}</p>
+                    </div>
+                    <button class="btn btn-primary small" onclick="scheduleIntervention('${group.id}')">Schedule Meeting</button>
+                </div>
+            `).join('');
+        }
+
+        function initializeFilters() {
+            const deptFilter = document.getElementById('deptFilter');
+            const statusFilter = document.getElementById('statusFilter');
+            if (deptFilter) deptFilter.addEventListener('change', () => { renderProgressCards(); });
+            if (statusFilter) statusFilter.addEventListener('change', () => { renderProgressCards(); });
+        }
+
+        function viewGroupProgress(groupId) {
+            const group = groups.find(g => g.id === groupId);
+            if (group) {
+                showNotification(`Opening detailed progress for ${group.code}`, 'info');
+            }
+        }
+
+        function scheduleIntervention(groupId) {
+            const group = groups.find(g => g.id === groupId);
+            if (group) {
+                showNotification(`Scheduling intervention meeting for ${group.code}`, 'info');
+                window.location.href = `../adviser/schedule.html?group=${groupId}&type=intervention`;
+            }
+        }
+
+        function updateProgress(groupId) {
+            const group = groups.find(g => g.id === groupId);
+            if (group) {
+                showNotification(`Updating progress for ${group.code}`, 'info');
+            }
+        }
+
+        function generateReport() {
+            const dept = document.getElementById('reportDept').value;
+            const month = document.getElementById('reportMonth').value;
+            showNotification(`Generating progress report for ${dept === 'all' ? 'IT Department' : dept} (${month})`, 'success');
+            closeModal('progressReportModal');
+        }
+
+        function showModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 1rem;
+                background: white;
+                border-radius: 0.5rem;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                z-index: 3000;
+                border-left: 4px solid ${type === 'success' ? '#10B981' : type === 'error' ? '#EF4444' : '#800000'};
+                animation: slideInRight 0.3s ease;
+            `;
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}" 
+                       style="color: ${type === 'success' ? '#10B981' : type === 'error' ? '#EF4444' : '#800000'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        }
+    </script>
+    <script src="workspace-mode.js"></script>
+</body>
+</html>

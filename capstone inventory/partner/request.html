@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Adoption - Partner / Beneficiary</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Capstone<span>Sync</span></h2>
+                <p>Partner / Beneficiary Portal</p>
+                <div class="user-badge">TechCorp Inc.</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="projects.html"><i class="fas fa-search"></i> Browse Projects</a>
+                <a href="details.html"><i class="fas fa-info-circle"></i> Project Details</a>
+                <a href="request.html" class="active"><i class="fas fa-handshake"></i> Request Adoption</a>
+                <a href="requests.html"><i class="fas fa-list"></i> My Requests</a>
+                <a href="implementations.html"><i class="fas fa-microchip"></i> Active Implementations</a>
+                <a href="feedback.html"><i class="fas fa-comment"></i> Feedback & Reports</a>
+                <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-nav">
+                <div class="page-title">
+                    <h1>Request Technology Adoption</h1>
+                    <p>Submit a formal request to adopt a thesis/capstone technology</p>
+                </div>
+                <div class="user-area">
+                    <div class="notif-icon"><i class="fas fa-bell"></i></div>
+                    <div class="profile-icon"><i class="fas fa-building fa-2x"></i></div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Selected Technology</h3>
+                    <h2>AI-Powered Inventory Management System</h2>
+                    <span class="dept-badge">IT Department</span>
+                    <p>Technology Readiness: TRL 8 - Ready for Deployment</p>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div style="padding: 1.5rem;">
+                    <h3>Adoption Request Form</h3>
+                    <form id="adoptionRequestForm" style="margin-top: 1.5rem;">
+                        <div class="form-group">
+                            <label>Organization Name</label>
+                            <input type="text" value="TechCorp Inc." required>
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Person</label>
+                            <input type="text" value="John Smith" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Position/Title</label>
+                            <input type="text" value="CTO" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" value="john.smith@techcorp.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Number</label>
+                            <input type="tel" value="+63 917 123 4567" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Proposed Implementation Plan</label>
+                            <textarea rows="4" required>We plan to implement this AI inventory system in our main warehouse facility. Initial pilot testing will cover 3 months, followed by full rollout to all branches.</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Expected Timeline</label>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="date" placeholder="Start Date" value="2024-03-01">
+                                <input type="date" placeholder="Target Completion" value="2024-06-01">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Budget Range (USD)</label>
+                            <select>
+                                <option>$5,000 - $10,000</option>
+                                <option>$10,000 - $25,000</option>
+                                <option>$25,000 - $50,000</option>
+                                <option>$50,000+</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Additional Requirements</label>
+                            <textarea rows="3">We require API integration with our existing ERP system and staff training for 20 employees.</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox"><input type="checkbox" required> I confirm that I have read and agree to the Technology Transfer Agreement terms</label>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox"><input type="checkbox"> I would like to schedule a demo before finalizing</label>
+                        </div>
+                        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                            <button type="submit" class="btn btn-primary">Submit Adoption Request</button>
+                            <button type="button" class="btn btn-outline" onclick="showModal('saveDraftModal')">Save as Draft</button>
+                            <button type="button" class="btn btn-outline" onclick="window.history.back()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="saveDraftModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Save as Draft</h3><button class="close-modal">&times;</button></div>
+            <div class="modal-body">
+                <p>Your request has been saved as a draft. You can continue editing later from "My Requests" page.</p>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary close-modal">OK</button></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('adoptionRequestForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Adoption request submitted successfully! The Technology Transfer Office will contact you within 3-5 business days.');
+            window.location.href = 'requests.html';
+        });
+    </script>
+    <script src="assets/js/main.js"></script>
+</body>
+</html>

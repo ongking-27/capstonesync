@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - CapstoneSync</title>
+    <style>
+        :root {
+            --primary: #800000;
+            --primary-dark: #600000;
+            --primary-light: #9a2a2a;
+            --secondary: #D4AF37;
+            --secondary-dark: #b8941e;
+            --bg-light: #F9FAFB;
+            --card-white: #FFFFFF;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #3B82F6;
+            --border: #E5E7EB;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-light); color: var(--text-dark); line-height: 1.5; }
+
+        /* Dashboard Layout */
+        .dashboard-wrapper { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary) 100%);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+            z-index: 100;
+        }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
+        .sidebar-header { padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header h2 { color: white; font-size: 1.5rem; font-weight: 700; }
+        .sidebar-header span { color: var(--secondary); }
+        .sidebar-header p { font-size: 0.75rem; color: rgba(255,255,255,0.7); margin-top: 0.25rem; }
+        .user-badge {
+            margin-top: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            background: rgba(212,175,55,0.2);
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--secondary);
+            display: inline-block;
+            backdrop-filter: blur(4px);
+        }
+        .sidebar-nav { padding: 1rem 0; }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+            margin: 0.25rem 0;
+        }
+        .sidebar-nav a i { width: 1.25rem; font-size: 1.1rem; }
+        .sidebar-nav a:hover, .sidebar-nav a.active {
+            background: rgba(255,255,255,0.1);
+            border-left-color: var(--secondary);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content { flex: 1; margin-left: 280px; padding: 1.5rem 2rem 2rem; }
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .page-title h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .page-title p { color: var(--text-light); font-size: 0.875rem; margin-top: 0.25rem; }
+        .user-area { display: flex; gap: 1rem; align-items: center; }
+        .notif-icon, .profile-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+        }
+        .notif-icon:hover, .profile-icon:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .badge-icon {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: var(--card-white);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        .stat-card h3 { font-size: 0.875rem; color: var(--text-light); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+        .stat-card h2 { font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; font-weight: 800; }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-bar select, .filter-bar input {
+            padding: 0.625rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-family: inherit;
+            font-size: 0.875rem;
+            background: white;
+            transition: var(--transition);
+        }
+        .filter-bar select:focus, .filter-bar input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(128,0,0,0.1);
+        }
+
+        /* Notification List */
+        .notification-list {
+            background: white;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+        .notification-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .notification-item:last-child { border-bottom: none; }
+        .notification-item:hover { background: #F9FAFB; }
+        .notification-item.unread { 
+            background: linear-gradient(90deg, rgba(212,175,55,0.08), transparent);
+            border-left: 3px solid var(--secondary);
+        }
+        .notification-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .notification-icon.submission { background: rgba(59,130,246,0.1); color: var(--info); }
+        .notification-icon.defense { background: rgba(245,158,11,0.1); color: var(--warning); }
+        .notification-icon.alert { background: rgba(239,68,68,0.1); color: var(--danger); }
+        .notification-icon.success { background: rgba(16,185,129,0.1); color: var(--success); }
+        .notification-icon.schedule { background: rgba(212,175,55,0.1); color: var(--secondary); }
+        .notification-icon.deadline { background: rgba(139,92,246,0.1); color: #8B5CF6; }
+        .notification-content { flex: 1; }
+        .notification-title { font-weight: 600; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+        .notification-priority {
+            font-size: 0.6rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 1rem;
+            font-weight: 600;
+        }
+        .priority-urgent { background: var(--danger); color: white; }
+        .priority-important { background: var(--warning); color: white; }
+        .priority-normal { background: var(--text-light); color: white; }
+        .notification-message { font-size: 0.875rem; color: var(--text-light); margin-bottom: 0.25rem; line-height: 1.4; }
+        .notification-time { font-size: 0.7rem; color: var(--text-light); display: flex; align-items: center; gap: 0.5rem; }
+        .notification-actions { display: flex; gap: 0.5rem; align-items: flex-start; }
+
+        /* Buttons */
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-family: inherit;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; transform: translateY(-1px); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn.small { padding: 0.375rem 0.75rem; font-size: 0.75rem; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(4px);
+        }
+        .modal.show { display: flex; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-content {
+            background: white;
+            border-radius: 1.25rem;
+            max-width: 550px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+            box-shadow: var(--shadow-xl);
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-header { 
+            padding: 1rem 1.25rem; 
+            border-bottom: 1px solid var(--border); 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            background: linear-gradient(135deg, #F9FAFB, #FFFFFF);
+        }
+        .modal-header h3 { font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+        .modal-body { padding: 1.25rem; }
+        .modal-footer { 
+            padding: 1rem 1.25rem; 
+            border-top: 1px solid var(--border); 
+            display: flex; 
+            justify-content: flex-end; 
+            gap: 0.75rem;
+            background: #F9FAFB;
+        }
+        .close-modal { 
+            background: none; 
+            border: none; 
+            font-size: 1.5rem; 
+            cursor: pointer; 
+            color: var(--text-light);
+            transition: var(--transition);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        .close-modal:hover { background: var(--danger); color: white; }
+
+        /* Form */
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.875rem; color: var(--text-dark); }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            font-family: inherit;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(128,0,0,0.1);
+        }
+        .checkbox { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+        .pagination button {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            background: white;
+            cursor: pointer;
+            border-radius: 0.5rem;
+            transition: var(--transition);
+        }
+        .pagination button:hover { background: var(--bg-light); border-color: var(--primary); }
+        .pagination button.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Notification Toast */
+        .notification-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.25rem;
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow-lg);
+            z-index: 3000;
+            border-left: 4px solid var(--primary);
+            animation: slideInRight 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 1rem; }
+            .filter-bar { flex-direction: column; }
+            .filter-bar select, .filter-bar input, .filter-bar .btn { width: 100%; }
+            .notification-item { flex-direction: column; }
+            .notification-actions { justify-content: flex-start; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Capstone<span>Sync</span></h2>
+                <p>Adviser & Panel Portal</p>
+                <div class="user-badge">IT Department</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="../adviser/dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="../adviser/groups.html"><i class="fas fa-users"></i> My Groups</a>
+                <a href="../adviser/submissions.html"><i class="fas fa-check-double"></i> Submissions Review</a>
+                <a href="../adviser/progress.html"><i class="fas fa-chart-line"></i> Progress Monitoring</a>
+                <a href="../adviser/title-approval.html"><i class="fas fa-file-signature"></i> Title Approval</a>
+                <a href="../adviser/evaluations.html"><i class="fas fa-star"></i> Evaluations</a>
+                <a href="../adviser/schedule.html"><i class="fas fa-calendar"></i> Schedule</a>
+                <a href="../adviser/reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
+                <a href="../adviser/notifications.html" class="active"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="../adviser/profile.html"><i class="fas fa-user"></i> Profile</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-nav">
+                <div class="page-title">
+                    <h1>Notifications</h1>
+                    <p>Stay updated on submissions, deadlines, and announcements</p>
+                </div>
+                <div class="user-area">
+                    <div class="notif-icon" onclick="window.location.href='../adviser/notifications.html'">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge-icon" id="unreadCount">5</span>
+                    </div>
+                    <div class="profile-icon" onclick="window.location.href='../adviser/profile.html'">
+                        <i class="fas fa-user-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3><i class="fas fa-envelope-open"></i> Unread</h3>
+                    <h2 id="unreadStat">5</h2>
+                    <p>Need your attention</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-calendar-day"></i> Today</h3>
+                    <h2 id="todayCount">3</h2>
+                    <p>New notifications</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-calendar-week"></i> This Week</h3>
+                    <h2 id="weekCount">12</h2>
+                    <p>Total notifications</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-check-double"></i> Resolved</h3>
+                    <h2 id="resolvedCount">8</h2>
+                    <p>Marked as read</p>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-bar">
+                <select id="categoryFilter">
+                    <option value="all">All Notifications</option>
+                    <option value="submission">📄 Submissions</option>
+                    <option value="defense">🎓 Defenses</option>
+                    <option value="deadline">⏰ Deadlines</option>
+                    <option value="schedule">📅 Schedule Changes</option>
+                    <option value="alert">⚠️ System Alerts</option>
+                </select>
+                <button class="btn btn-outline" onclick="markAllRead()">
+                    <i class="fas fa-check-double"></i> Mark All as Read
+                </button>
+                <button class="btn btn-primary" onclick="showModal('sendNotificationModal')">
+                    <i class="fas fa-paper-plane"></i> Send to Groups
+                </button>
+                <button class="btn btn-outline" onclick="exportNotifications()">
+                    <i class="fas fa-download"></i> Export
+                </button>
+            </div>
+
+            <!-- Notifications List -->
+            <div class="notification-list" id="notificationList">
+                <!-- Populated by JavaScript -->
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="pagination"></div>
+        </main>
+    </div>
+
+    <!-- Send Notification Modal -->
+    <div id="sendNotificationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-paper-plane"></i> Send Notification to Groups</h3>
+                <button class="close-modal" onclick="closeModal('sendNotificationModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Recipient Groups</label>
+                    <select id="recipientGroups">
+                        <option value="all">All My Groups (4 groups)</option>
+                        <option value="A1">IT-2024-01 - AI-Powered Learning System</option>
+                        <option value="B2">IT-2024-02 - Capstone Submission Platform</option>
+                        <option value="C3">IT-2024-03 - Campus Safety Tracker</option>
+                        <option value="D4">IT-2024-04 - Smart Inventory Assistant</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select id="notificationPriority">
+                        <option value="normal">Normal</option>
+                        <option value="important">Important</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Subject</label>
+                    <input type="text" id="notificationSubject" placeholder="e.g., Reminder: Upcoming Deadline">
+                </div>
+                <div class="form-group">
+                    <label>Message</label>
+                    <textarea id="notificationMessage" rows="5" placeholder="Enter your message here..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox">
+                        <input type="checkbox" id="sendEmail" checked>
+                        <span>Also send via email</span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox">
+                        <input type="checkbox" id="scheduleLater">
+                        <span>Schedule for later</span>
+                    </label>
+                </div>
+                <div class="form-group" id="scheduleDateGroup" style="display: none;">
+                    <label>Send Date & Time</label>
+                    <input type="datetime-local" id="scheduleDateTime">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="sendNotification()">Send Now</button>
+                <button class="btn btn-outline" onclick="scheduleNotification()">Schedule</button>
+                <button class="btn btn-outline" onclick="closeModal('sendNotificationModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Detail Modal -->
+    <div id="notificationDetailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="detailTitle">Notification Details</h3>
+                <button class="close-modal" onclick="closeModal('notificationDetailModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="detailContent"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="detailActionBtn" onclick="">Take Action</button>
+                <button class="btn btn-outline" onclick="closeModal('notificationDetailModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="adviser-student-sync.js"></script>
+    <script>
+        // Notifications Data
+        let notifications = [
+            { id: 1, category: 'submission', title: 'New Submission from IT-2024-01', message: 'Group A1 submitted Chapter 3 for review. Please review within 3 days.', time: '30 minutes ago', read: false, icon: 'fa-upload', priority: 'important', action: 'Review', actionLink: '../adviser/submissions.html' },
+            { id: 2, category: 'defense', title: 'Upcoming Defense: IT-2024-03', message: 'Proposal defense scheduled for April 3, 2026 at 10:00 AM. Please prepare your evaluation materials.', time: '2 hours ago', read: false, icon: 'fa-calendar', priority: 'important', action: 'Prepare', actionLink: '../adviser/schedule.html' },
+            { id: 3, category: 'alert', title: 'At Risk: IT-2024-02 Behind Schedule', message: 'Group is 2 weeks behind on Chapter 2. Please schedule a consultation to get them back on track.', time: '1 day ago', read: false, icon: 'fa-exclamation-triangle', priority: 'urgent', action: 'Schedule', actionLink: '../adviser/schedule.html' },
+            { id: 4, category: 'submission', title: 'Title Approved: IT-2024-01', message: 'Project title "AI-Powered Learning Management System" has been approved by the panel.', time: '2 days ago', read: true, icon: 'fa-check-circle', priority: 'normal', action: 'View', actionLink: '../adviser/title-approval.html' },
+            { id: 5, category: 'schedule', title: 'IT Capstone Coordination Meeting', message: 'IT faculty coordination is scheduled for April 10, 2026 at 2:00 PM in Conference Room A.', time: '3 days ago', read: true, icon: 'fa-users', priority: 'normal', action: 'Add to Calendar', actionLink: '../adviser/schedule.html' },
+            { id: 6, category: 'submission', title: 'Revision Submitted: IT-2024-03', message: 'Group C3 has resubmitted Chapter 2 with requested revisions. Ready for second review.', time: '4 days ago', read: false, icon: 'fa-upload', priority: 'important', action: 'Review', actionLink: '../adviser/submissions.html' },
+            { id: 7, category: 'deadline', title: 'Final Defense Deadline Approaching', message: 'Group D4 final defense is scheduled for April 15, 2026. Please submit evaluation forms by April 14.', time: '5 days ago', read: true, icon: 'fa-hourglass-half', priority: 'normal', action: 'View', actionLink: '../adviser/progress.html' },
+            { id: 8, category: 'submission', title: 'Feedback Required: Chapter 2 - IT-2024-02', message: 'Your feedback is requested on the revised Chapter 2 submission.', time: '6 days ago', read: false, icon: 'fa-comment', priority: 'important', action: 'Review', actionLink: '../adviser/submissions.html' }
+        ];
+
+        let currentPage = 1;
+        const itemsPerPage = 5;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderNotifications();
+            initializeFilters();
+            initializeScheduleToggle();
+            updateStats();
+        });
+
+        function renderNotifications() {
+            const category = document.getElementById('categoryFilter')?.value || 'all';
+            const filtered = notifications.filter(n => category === 'all' || n.category === category);
+            
+            const start = (currentPage - 1) * itemsPerPage;
+            const paginated = filtered.slice(start, start + itemsPerPage);
+            const totalPages = Math.ceil(filtered.length / itemsPerPage);
+
+            const container = document.getElementById('notificationList');
+            if (!container) return;
+
+            if (paginated.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 3rem;">
+                        <i class="fas fa-bell-slash" style="font-size: 3rem; color: var(--text-light); margin-bottom: 1rem; display: block;"></i>
+                        <h3>No notifications</h3>
+                        <p style="color: var(--text-light); margin-top: 0.5rem;">You're all caught up!</p>
+                    </div>
+                `;
+                document.getElementById('pagination').innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = paginated.map(notif => `
+                <div class="notification-item ${!notif.read ? 'unread' : ''}" onclick="viewNotificationDetail(${notif.id})">
+                    <div class="notification-icon ${notif.category}">
+                        <i class="fas ${notif.icon}"></i>
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-title">
+                            ${escapeHtml(notif.title)}
+                            ${notif.priority === 'urgent' ? '<span class="notification-priority priority-urgent">Urgent</span>' : ''}
+                            ${notif.priority === 'important' ? '<span class="notification-priority priority-important">Important</span>' : ''}
+                        </div>
+                        <div class="notification-message">${escapeHtml(notif.message)}</div>
+                        <div class="notification-time">
+                            <i class="far fa-clock"></i> ${escapeHtml(notif.time)}
+                            ${!notif.read ? '<span style="color: var(--primary);">● Unread</span>' : ''}
+                        </div>
+                    </div>
+                    <div class="notification-actions">
+                        <button class="btn btn-primary small" onclick="event.stopPropagation(); performAction(${notif.id}, '${notif.actionLink}')">
+                            ${notif.action}
+                        </button>
+                        ${!notif.read ? `
+                            <button class="btn btn-outline small" onclick="event.stopPropagation(); markAsRead(${notif.id})">
+                                <i class="fas fa-check"></i> Read
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            renderPagination(totalPages);
+        }
+
+        function renderPagination(totalPages) {
+            const paginationDiv = document.getElementById('pagination');
+            if (!paginationDiv || totalPages <= 1) {
+                paginationDiv.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<button class="${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+            }
+            paginationDiv.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            renderNotifications();
+        }
+
+        function initializeFilters() {
+            const categoryFilter = document.getElementById('categoryFilter');
+            if (categoryFilter) {
+                categoryFilter.addEventListener('change', () => {
+                    currentPage = 1;
+                    renderNotifications();
+                });
+            }
+        }
+
+        function initializeScheduleToggle() {
+            const scheduleLater = document.getElementById('scheduleLater');
+            const scheduleDateGroup = document.getElementById('scheduleDateGroup');
+            if (scheduleLater) {
+                scheduleLater.addEventListener('change', function() {
+                    scheduleDateGroup.style.display = this.checked ? 'block' : 'none';
+                });
+            }
+        }
+
+        function updateStats() {
+            const unreadCount = notifications.filter(n => !n.read).length;
+            const todayCount = notifications.filter(n => n.time.includes('minute') || n.time.includes('hour')).length;
+            const weekCount = notifications.length;
+            const resolvedCount = notifications.filter(n => n.read).length;
+            
+            document.getElementById('unreadCount').textContent = unreadCount;
+            document.getElementById('unreadStat').textContent = unreadCount;
+            document.getElementById('todayCount').textContent = todayCount;
+            document.getElementById('weekCount').textContent = weekCount;
+            document.getElementById('resolvedCount').textContent = resolvedCount;
+        }
+
+        function markAsRead(id) {
+            const notif = notifications.find(n => n.id === id);
+            if (notif) {
+                notif.read = true;
+                renderNotifications();
+                updateStats();
+                showToast('Marked as read', 'success');
+            }
+        }
+
+        function markAllRead() {
+            notifications.forEach(n => { n.read = true; });
+            renderNotifications();
+            updateStats();
+            showToast('All notifications marked as read', 'success');
+        }
+
+        function viewNotificationDetail(id) {
+            const notif = notifications.find(n => n.id === id);
+            if (!notif) return;
+
+            if (!notif.read) {
+                notif.read = true;
+                renderNotifications();
+                updateStats();
+            }
+
+            const detailContent = document.getElementById('detailContent');
+            const detailActionBtn = document.getElementById('detailActionBtn');
+            
+            detailContent.innerHTML = `
+                <div style="background: #F9FAFB; padding: 1rem; border-radius: 0.75rem; margin-bottom: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+                        <div class="notification-icon ${notif.category}" style="width: 56px; height: 56px;">
+                            <i class="fas ${notif.icon} fa-2x"></i>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1rem;">${escapeHtml(notif.title)}</h3>
+                            <div class="notification-time"><i class="far fa-clock"></i> ${escapeHtml(notif.time)}</div>
+                        </div>
+                    </div>
+                    <p style="color: var(--text-dark); line-height: 1.6;">${escapeHtml(notif.message)}</p>
+                    ${notif.priority !== 'normal' ? `<div style="margin-top: 1rem;"><span class="notification-priority priority-${notif.priority}">${notif.priority.toUpperCase()}</span></div>` : ''}
+                </div>
+            `;
+            
+            detailActionBtn.onclick = () => {
+                closeModal('notificationDetailModal');
+                performAction(notif.id, notif.actionLink);
+            };
+            detailActionBtn.textContent = notif.action;
+            
+            document.getElementById('detailTitle').textContent = notif.title;
+            showModal('notificationDetailModal');
+        }
+
+        function performAction(id, link) {
+            const notif = notifications.find(n => n.id === id);
+            if (notif && !notif.read) {
+                notif.read = true;
+                renderNotifications();
+                updateStats();
+            }
+            window.location.href = link;
+        }
+
+        function sendNotification() {
+            const subject = document.getElementById('notificationSubject').value;
+            const message = document.getElementById('notificationMessage').value;
+            const priority = document.getElementById('notificationPriority').value;
+            const recipientSelect = document.getElementById('recipientGroups');
+            const recipient = recipientSelect.options[recipientSelect.selectedIndex].text;
+            const recipientValue = recipientSelect.value;
+
+            if (!subject || !message) {
+                showToast('Please fill in subject and message', 'error');
+                return;
+            }
+
+            const priorityConfig = {
+                urgent: { icon: 'fa-exclamation-triangle', category: 'alert', label: 'Urgent' },
+                important: { icon: 'fa-bell', category: 'alert', label: 'Important' },
+                normal: { icon: 'fa-paper-plane', category: 'schedule', label: 'Normal' }
+            };
+
+            const newNotification = {
+                id: notifications.length + 1,
+                category: priorityConfig[priority].category,
+                title: subject,
+                message: message,
+                time: 'Just now',
+                read: false,
+                icon: priorityConfig[priority].icon,
+                priority: priority,
+                action: 'View',
+                actionLink: '#'
+            };
+            
+            notifications.unshift(newNotification);
+            renderNotifications();
+            updateStats();
+            closeModal('sendNotificationModal');
+
+            const studentSynced = window.adviserStudentSync
+                ? window.adviserStudentSync.sendStudentNotification({
+                    groupId: recipientValue === 'all' ? '' : recipientValue,
+                    groupCode: recipientValue === 'A1' ? 'IT-2024-01' : '',
+                    subject,
+                    message,
+                    priority,
+                    adviser: 'Dr. Ricardo Cruz',
+                    broadcast: recipientValue === 'all'
+                })
+                : false;
+
+            showToast(`Notification sent to ${recipient}${studentSynced ? ' | Student workspace updated' : ''}`, 'success');
+            
+            document.getElementById('notificationSubject').value = '';
+            document.getElementById('notificationMessage').value = '';
+        }
+
+        function scheduleNotification() {
+            const scheduleLater = document.getElementById('scheduleLater');
+            if (scheduleLater && scheduleLater.checked) {
+                const dateTime = document.getElementById('scheduleDateTime').value;
+                if (!dateTime) {
+                    showToast('Please select a date and time', 'error');
+                    return;
+                }
+                showToast(`Notification scheduled for ${new Date(dateTime).toLocaleString()}`, 'success');
+                closeModal('sendNotificationModal');
+            } else {
+                sendNotification();
+            }
+        }
+
+        function exportNotifications() {
+            const category = document.getElementById('categoryFilter')?.value || 'all';
+            const filtered = notifications.filter(n => category === 'all' || n.category === category);
+            
+            let csvData = [['ID', 'Title', 'Message', 'Category', 'Time', 'Status', 'Priority']];
+            
+            filtered.forEach(n => {
+                csvData.push([
+                    n.id,
+                    n.title,
+                    n.message,
+                    n.category,
+                    n.time,
+                    n.read ? 'Read' : 'Unread',
+                    n.priority
+                ]);
+            });
+            
+            const csvContent = csvData.map(row => row.join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `notifications_export_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Notifications exported successfully', 'success');
+        }
+
+        function showModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = 'notification-toast';
+            toast.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}" 
+                   style="color: ${type === 'success' ? '#10B981' : type === 'error' ? '#EF4444' : '#800000'}; font-size: 1.1rem;"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                document.querySelectorAll('.modal.show').forEach(modal => {
+                    modal.classList.remove('show');
+                });
+                document.body.style.overflow = '';
+            }
+        });
+    </script>
+    <script src="workspace-mode.js"></script>
+</body>
+</html>

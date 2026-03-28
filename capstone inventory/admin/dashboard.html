@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Head Dashboard - CapstoneSync</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root{--primary:#800000;--primary-dark:#5f0000;--primary-light:#9a2a2a;--secondary:#d4af37;--accent:#f4e2a1;--bg:#f8f7f5;--panel:#ffffff;--text:#1f2937;--muted:#6b7280;--border:#e7e5e4;--success:#10b981;--warning:#f59e0b;--danger:#ef4444;--shadow-sm:0 8px 24px rgba(15,23,42,.06);--shadow-md:0 16px 36px rgba(15,23,42,.09);--shadow-lg:0 24px 60px rgba(15,23,42,.12);--radius:1.25rem;--transition:all .24s ease}
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:"Inter",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(circle at top left,rgba(212,175,55,.08),transparent 28%),radial-gradient(circle at top right,rgba(128,0,0,.08),transparent 32%),linear-gradient(180deg,#fbfaf9 0%,#f6f5f3 100%);color:var(--text);line-height:1.5;min-height:100vh}
+        button,input,select,textarea{font:inherit}
+        ::-webkit-scrollbar{width:10px;height:10px}
+        ::-webkit-scrollbar-thumb{background:rgba(128,0,0,.25);border-radius:999px}
+        .dashboard-wrapper{display:flex;min-height:100vh}
+        .sidebar-overlay{position:fixed;inset:0;background:rgba(17,24,39,.44);opacity:0;visibility:hidden;transition:var(--transition);z-index:90}
+        .sidebar{width:280px;position:fixed;inset:0 auto 0 0;overflow-y:auto;z-index:100;background:radial-gradient(circle at top,rgba(244,226,161,.14),transparent 24%),linear-gradient(180deg,var(--primary-dark) 0%,var(--primary) 100%);color:#fff;box-shadow:18px 0 36px rgba(15,23,42,.16)}
+        .sidebar-header{padding:1.6rem 1.5rem 1.35rem;border-bottom:1px solid rgba(255,255,255,.08)}
+        .sidebar-header h2{font-size:1.55rem;font-weight:800;letter-spacing:-.03em}
+        .sidebar-header span{color:var(--secondary)}
+        .sidebar-header p{margin-top:.35rem;font-size:.78rem;color:rgba(255,255,255,.72)}
+        .user-badge{display:inline-flex;align-items:center;gap:.45rem;margin-top:.95rem;padding:.46rem .8rem;border-radius:999px;background:rgba(212,175,55,.15);border:1px solid rgba(212,175,55,.24);color:var(--accent);font-size:.75rem;font-weight:700}
+        .sidebar-nav{padding:1rem 0}
+        .sidebar-nav a{display:flex;align-items:center;gap:.8rem;margin:.24rem .9rem;padding:.78rem 1rem;border-radius:.95rem;color:rgba(255,255,255,.82);text-decoration:none;font-size:.95rem;font-weight:600;transition:var(--transition);border:1px solid transparent}
+        .sidebar-nav a:hover,.sidebar-nav a.active{background:rgba(255,255,255,.1);border-color:rgba(244,226,161,.14);color:#fff}
+        .sidebar-nav i{width:1.2rem;text-align:center}
+        .main-content{flex:1;margin-left:280px;padding:1.5rem 1.6rem 2.2rem}
+        .top-nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.1rem;margin-bottom:1.35rem;background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.7);border-radius:1.45rem;box-shadow:var(--shadow-sm);backdrop-filter:blur(16px)}
+        .top-nav-main{display:flex;align-items:center;gap:.9rem;min-width:0;flex:1}
+        .mobile-menu-btn,.utility-btn,.close-modal{display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(128,0,0,.12);background:#fff;color:var(--primary);transition:var(--transition);cursor:pointer}
+        .mobile-menu-btn{display:none;width:2.8rem;height:2.8rem;border-radius:.95rem;flex-shrink:0}
+        .utility-btn{position:relative;width:2.9rem;height:2.9rem;border-radius:1rem;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+        .mobile-menu-btn:hover,.utility-btn:hover,.close-modal:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+        .page-title h1{font-size:1.7rem;line-height:1.08;font-weight:800;letter-spacing:-.04em;background:linear-gradient(135deg,var(--primary),var(--primary-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .page-title p{margin-top:.35rem;color:var(--muted);font-size:.92rem}
+        .user-area{display:flex;align-items:center;gap:.8rem;flex-shrink:0}
+        .badge-icon{position:absolute;top:-.24rem;right:-.2rem;min-width:1.2rem;height:1.2rem;padding:0 .28rem;border-radius:999px;background:var(--danger);color:#fff;font-size:.68rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #fff}
+        .hero-card{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.9fr);gap:1.1rem;position:relative;overflow:hidden;padding:1.55rem;margin-bottom:1.4rem;border-radius:1.6rem;background:radial-gradient(circle at 86% 18%,rgba(244,226,161,.16),transparent 24%),linear-gradient(135deg,rgba(154,42,42,.98),rgba(95,0,0,1));color:#fff;box-shadow:var(--shadow-lg)}
+        .hero-card::after{content:"";position:absolute;left:-4%;bottom:-32%;width:18rem;height:18rem;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.08),transparent 62%)}
+        .hero-content,.hero-meta{position:relative;z-index:1}
+        .kicker{display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .8rem;border-radius:999px;font-size:.76rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+        .hero-card .kicker{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.08);color:var(--accent)}
+        .panel-head .kicker,.toolbar-head .kicker{background:rgba(128,0,0,.06);border:1px solid rgba(128,0,0,.08);color:var(--primary)}
+        .hero-content h2{margin-top:1rem;max-width:11ch;font-size:clamp(2rem,4vw,2.6rem);line-height:.98;letter-spacing:-.06em;font-weight:800}
+        .hero-content p{margin-top:.95rem;max-width:60ch;color:rgba(255,255,255,.9);font-size:.98rem;line-height:1.7}
+        .hero-actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.2rem}
+        .hero-meta{display:grid;gap:.85rem}
+        .hero-meta-card{padding:1rem;border-radius:1.1rem;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(10px)}
+        .hero-meta-card span{display:block;margin-bottom:.38rem;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.74)}
+        .hero-meta-card strong{display:block;font-size:1.18rem;line-height:1.2;font-weight:800}
+        .hero-meta-card p{margin-top:.32rem;font-size:.83rem;color:rgba(255,255,255,.8)}
+        .stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-bottom:1.4rem}
+        .stat-card{position:relative;display:flex;flex-direction:column;gap:.92rem;min-height:185px;padding:1.15rem;border-radius:1.2rem;background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(255,255,255,.92));border:1px solid rgba(255,255,255,.72);box-shadow:var(--shadow-sm);transition:var(--transition);overflow:hidden}
+        .stat-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--primary),var(--secondary))}
+        .stat-card:hover,.health-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+        .stat-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.8rem}
+        .stat-card-title span{display:block;font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+        .stat-card-title h3{margin-top:.32rem;font-size:1rem;font-weight:700;color:var(--text)}
+        .stat-icon{width:2.65rem;height:2.65rem;display:inline-flex;align-items:center;justify-content:center;border-radius:1rem;background:linear-gradient(135deg,rgba(128,0,0,.1),rgba(212,175,55,.16));color:var(--primary)}
+        .stat-card-value{font-size:clamp(2rem,3vw,2.35rem);font-weight:800;line-height:.95;letter-spacing:-.05em;color:var(--primary)}
+        .stat-card-footer{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:.6rem;color:var(--muted);font-size:.84rem}
+        .trend-up{display:inline-flex;align-items:center;gap:.3rem;color:var(--success);font-size:.76rem;font-weight:700}
+        .toolbar-card,.panel-card,.health-card{background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.8);box-shadow:var(--shadow-sm)}
+        .toolbar-card,.panel-card{border-radius:1.4rem}
+        .toolbar-card{padding:1.2rem;margin-bottom:1.4rem}
+        .toolbar-head,.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+        .toolbar-head h3,.panel-head h3{margin-top:.55rem;font-size:1.08rem;font-weight:800;letter-spacing:-.03em}
+        .toolbar-head p,.panel-head p{margin-top:.28rem;color:var(--muted);font-size:.88rem}
+        .toolbar-status,.status-badge,.dept-badge{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;padding:.42rem .78rem;border-radius:999px;font-size:.76rem;font-weight:800;line-height:1;border:1px solid transparent}
+        .toolbar-status{background:rgba(128,0,0,.05);border-color:rgba(128,0,0,.08);color:var(--primary);white-space:nowrap}
+        .filter-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto auto;gap:.85rem;margin-top:1rem}
+        .field-group{display:flex;flex-direction:column;gap:.42rem}
+        .field-group label{font-size:.76rem;font-weight:700;color:var(--muted);letter-spacing:.03em}
+        .toolbar-select,.form-group input,.form-group select,.form-group textarea{width:100%;height:3rem;padding:0 .95rem;border:1px solid var(--border);border-radius:.95rem;background:linear-gradient(180deg,#fff 0%,#fcfbfa 100%);color:var(--text);transition:var(--transition)}
+        .form-group textarea{height:auto;min-height:7rem;padding:.85rem .95rem;resize:vertical}
+        .toolbar-select:hover,.form-group input:hover,.form-group select:hover,.form-group textarea:hover{border-color:#d6d3d1}
+        .toolbar-select:focus,.form-group input:focus,.form-group select:focus,.form-group textarea:focus,.btn:focus-visible,.utility-btn:focus-visible,.mobile-menu-btn:focus-visible,.close-modal:focus-visible{outline:none;border-color:rgba(128,0,0,.35);box-shadow:0 0 0 4px rgba(128,0,0,.08)}
+        .btn{appearance:none;border:1px solid transparent;border-radius:.95rem;min-height:3rem;padding:0 1rem;display:inline-flex;align-items:center;justify-content:center;gap:.55rem;white-space:nowrap;font-size:.9rem;font-weight:700;line-height:1;cursor:pointer;transition:var(--transition);text-decoration:none}
+        .btn-primary{color:#fff;background:linear-gradient(135deg,var(--primary-light),var(--primary-dark));box-shadow:0 12px 24px rgba(128,0,0,.18)}
+        .btn-primary:hover,.btn-outline:hover{transform:translateY(-2px)}
+        .btn-outline{color:var(--primary);background:rgba(255,255,255,.86);border-color:rgba(128,0,0,.18)}
+        .btn-outline:hover{background:rgba(128,0,0,.05);box-shadow:var(--shadow-sm)}
+        .btn.small{min-height:2.35rem;padding:0 .85rem;border-radius:.82rem;font-size:.78rem}
+        .status-pending,.status-warning{background:rgba(245,158,11,.14);color:#b45309;border-color:rgba(245,158,11,.18)}
+        .status-approved{background:rgba(16,185,129,.14);color:#047857;border-color:rgba(16,185,129,.18)}
+        .status-revise{background:rgba(239,68,68,.12);color:#b91c1c;border-color:rgba(239,68,68,.16)}
+        .dept-badge{background:rgba(244,226,161,.4);color:var(--primary);border-color:rgba(212,175,55,.22)}
+        .table-scroll{overflow-x:auto}
+        table{width:100%;border-collapse:separate;border-spacing:0;min-width:780px}
+        thead th{padding:.95rem 1.2rem;text-align:left;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:rgba(248,247,245,.9);border-bottom:1px solid rgba(231,229,228,.9);white-space:nowrap}
+        tbody td{padding:1rem 1.2rem;font-size:.92rem;color:#4b5563;border-bottom:1px solid rgba(231,229,228,.7);vertical-align:middle;background:rgba(255,255,255,.96);transition:var(--transition)}
+        tbody tr:hover td{background:rgba(248,244,242,.92)}
+        tbody tr:last-child td{border-bottom:none}
+        .table-title{font-weight:700;color:var(--text)}
+        .table-subtitle{display:block;margin-top:.2rem;font-size:.78rem;color:var(--muted)}
+        .progress-cluster{display:inline-flex;align-items:center;gap:.65rem;min-width:150px}
+        .progress-container{width:100%;max-width:90px;height:.56rem;background:#e5e7eb;border-radius:999px;overflow:hidden}
+        .progress-fill{height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--primary-light),var(--secondary));transition:width .28s ease}
+        .section-stack{display:grid;gap:1.45rem}
+        .panel-head{padding:1.15rem 1.2rem .95rem;border-bottom:1px solid rgba(231,229,228,.8)}
+        .health-section .panel-head{padding:0 0 .9rem;border-bottom:none;background:transparent}
+        .health-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+        .health-card{padding:1.18rem 1.1rem;border-radius:1.25rem;transition:var(--transition)}
+        .health-card h3{display:flex;align-items:center;gap:.55rem;font-size:.96rem;font-weight:800}
+        .health-status{margin-top:.95rem;font-size:1.35rem;line-height:1.2;font-weight:800;color:var(--primary)}
+        .metric-divider{height:1px;margin:.85rem 0 .45rem;background:linear-gradient(90deg,rgba(128,0,0,.1),rgba(212,175,55,.16),transparent)}
+        .health-detail{margin-top:.35rem;color:var(--muted);font-size:.84rem}
+        .modal{display:none;position:fixed;inset:0;padding:1.2rem;background:rgba(15,23,42,.48);align-items:center;justify-content:center;z-index:2000;backdrop-filter:blur(5px)}
+        .modal.show{display:flex;animation:fadeIn .22s ease}
+        .modal-content{width:min(620px,100%);max-height:88vh;overflow-y:auto;border-radius:1.45rem;background:#fff;border:1px solid rgba(255,255,255,.9);box-shadow:0 30px 70px rgba(15,23,42,.14);animation:slideUp .24s ease}
+        .modal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:1.25rem 1.3rem 1rem;border-bottom:1px solid rgba(231,229,228,.9);background:linear-gradient(180deg,rgba(248,247,245,.92),rgba(255,255,255,.96))}
+        .modal-header h3{font-size:1.15rem;font-weight:800;color:var(--primary);letter-spacing:-.03em}
+        .modal-header p{margin-top:.28rem;color:var(--muted);font-size:.86rem}
+        .close-modal{width:2.35rem;height:2.35rem;border-radius:.9rem}
+        .modal-body{padding:1.25rem 1.3rem}
+        .modal-footer{display:flex;justify-content:flex-end;gap:.8rem;padding:1rem 1.3rem 1.2rem;border-top:1px solid rgba(231,229,228,.9);background:rgba(248,247,245,.72)}
+        .form-group{margin-bottom:1rem}
+        .form-group label{display:block;margin-bottom:.5rem;color:#4b5563;font-size:.85rem;font-weight:700}
+        .checkbox{display:inline-flex;align-items:center;gap:.65rem;font-size:.9rem;font-weight:600;cursor:pointer}
+        .checkbox input{accent-color:var(--primary);width:1rem;height:1rem}
+        .notification-toast{position:fixed;top:1.4rem;right:1.4rem;display:flex;align-items:center;gap:.75rem;max-width:380px;padding:.95rem 1.05rem;border-radius:1rem;background:rgba(255,255,255,.96);border:1px solid rgba(255,255,255,.85);box-shadow:var(--shadow-lg);z-index:3000;animation:toastIn .22s ease;backdrop-filter:blur(12px)}
+        .notification-toast span{font-size:.9rem;color:var(--text)}
+        @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+        @keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes toastIn{from{opacity:0;transform:translateY(-10px) translateX(26px)}to{opacity:1;transform:translateY(0) translateX(0)}}
+        @media (max-width:1260px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-bar{grid-template-columns:repeat(2,minmax(0,1fr))}.health-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media (max-width:1080px){.hero-card{grid-template-columns:1fr}.hero-content h2{max-width:14ch}}
+        @media (max-width:900px){.mobile-menu-btn{display:inline-flex}.sidebar{transform:translateX(-100%);transition:transform .24s ease}body.sidebar-open .sidebar{transform:translateX(0)}body.sidebar-open .sidebar-overlay{opacity:1;visibility:visible}.main-content{margin-left:0;padding:1rem 1rem 1.8rem}.top-nav{padding:.95rem 1rem}.health-grid{grid-template-columns:1fr}}
+        @media (max-width:720px){.top-nav{align-items:flex-start}.top-nav-main{align-items:flex-start}.user-area{width:100%;justify-content:flex-end}.page-title h1{font-size:1.45rem}.page-title p{font-size:.86rem}.hero-card,.toolbar-card,.panel-card,.health-card{border-radius:1.2rem}.hero-card{padding:1.25rem}.hero-content h2{font-size:1.8rem;max-width:none}.hero-content p{font-size:.92rem}.stats-grid,.filter-bar{grid-template-columns:1fr}.panel-head,.toolbar-card,.modal-body,.modal-header,.modal-footer{padding-left:1rem;padding-right:1rem}.modal-footer{flex-direction:column-reverse;align-items:stretch}.modal-footer .btn{width:100%}.notification-toast{top:auto;bottom:1rem;left:1rem;right:1rem;max-width:none}}
+    </style>
+</head>
+<body>
+    <div class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Capstone<span>Sync</span></h2>
+                <p>Research Head Portal</p>
+                <div class="user-badge"><i class="fas fa-building-columns"></i> Research Head Office</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="../admin/dashboard.html" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="../admin/users.html"><i class="fas fa-users-cog"></i> User Management</a>
+                <a href="../admin/projects.html"><i class="fas fa-boxes"></i> Project Inventory</a>
+                <a href="../admin/title-checker.html"><i class="fas fa-search"></i> Title Checker</a>
+                <a href="../admin/reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
+                <a href="../admin/repository.html"><i class="fas fa-folder"></i> Documents Repository</a>
+                <a href="../admin/announcements.html"><i class="fas fa-bullhorn"></i> Announcements</a>
+                <a href="../admin/settings.html"><i class="fas fa-cog"></i> Research Settings</a>
+                <a href="../admin/maintenance.html"><i class="fas fa-wrench"></i> Access Control</a>
+                <a href="../admin/notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="top-nav-main">
+                    <button class="mobile-menu-btn" type="button" aria-label="Open navigation" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                    <div class="page-title">
+                        <h1>Research Head Dashboard</h1>
+                        <p>School research oversight, project performance, and operational reporting in one workspace.</p>
+                    </div>
+                </div>
+                <div class="user-area">
+                    <button class="utility-btn" type="button" aria-label="Open notifications" onclick="window.location.href='../admin/notifications.html'"><i class="fas fa-bell"></i><span class="badge-icon" id="notifCount">4</span></button>
+                    <button class="utility-btn" type="button" aria-label="Open account settings" onclick="window.location.href='../admin/settings.html'"><i class="fas fa-user-circle"></i></button>
+                </div>
+            </header>
+
+            <section class="hero-card">
+                <div class="hero-content">
+                    <span class="kicker"><i class="fas fa-crown"></i> Executive Oversight</span>
+                    <h2>Research management with clearer operational focus.</h2>
+                    <p>Monitor academic performance, review department activity, and generate institutional reports from a single executive workspace designed for research leadership.</p>
+                    <div class="hero-actions">
+                        <button class="btn btn-primary" type="button" onclick="showModal('generateReportModal')"><i class="fas fa-chart-line"></i> Generate Report</button>
+                        <button class="btn btn-outline" type="button" onclick="window.location.href='../admin/projects.html'"><i class="fas fa-boxes"></i> Review Projects</button>
+                    </div>
+                </div>
+                <div class="hero-meta">
+                    <div class="hero-meta-card"><span>Academic Year</span><strong id="heroAcademicYear">Academic Year: 2023-2024</strong><p>Current reporting scope shown in the dashboard toolbar.</p></div>
+                    <div class="hero-meta-card"><span>Department Focus</span><strong id="heroDepartmentScope">All Departments</strong><p>Current performance summary follows the selected department filter.</p></div>
+                    <div class="hero-meta-card"><span>Pending Queue</span><strong><span id="heroPendingQueue">18</span> approval items</strong><p>Projects still waiting on review or institutional confirmation.</p></div>
+                </div>
+            </section>
+
+            <section class="stats-grid" aria-label="Research head summary metrics">
+                <article class="stat-card">
+                    <div class="stat-card-head"><div class="stat-card-title"><span>Accounts</span><h3>Total Users</h3></div><div class="stat-icon"><i class="fas fa-users"></i></div></div>
+                    <div class="stat-card-value" id="totalUsers">1,284</div>
+                    <div class="stat-card-footer"><span>Student and adviser records currently in scope</span><span class="trend-up"><i class="fas fa-arrow-trend-up"></i> +12 this week</span></div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-card-head"><div class="stat-card-title"><span>Operations</span><h3>Active Projects</h3></div><div class="stat-icon"><i class="fas fa-diagram-project"></i></div></div>
+                    <div class="stat-card-value" id="activeProjects">156</div>
+                    <div class="stat-card-footer"><span>Projects still progressing across departments</span><span>42 completed</span></div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-card-head"><div class="stat-card-title"><span>Deployment</span><h3>Technology Transfer</h3></div><div class="stat-icon"><i class="fas fa-rocket"></i></div></div>
+                    <div class="stat-card-value" id="techTransferCount">23</div>
+                    <div class="stat-card-footer"><span>Projects moved into applied or partner-facing use</span><span>Deployed projects</span></div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-card-head"><div class="stat-card-title"><span>Approval Queue</span><h3>Pending Approvals</h3></div><div class="stat-icon"><i class="fas fa-clock"></i></div></div>
+                    <div class="stat-card-value" id="pendingApprovals">18</div>
+                    <div class="stat-card-footer"><span>Items still awaiting review, revision, or confirmation</span><span>Needs review</span></div>
+                </article>
+            </section>
+            <section class="toolbar-card">
+                <div class="toolbar-head">
+                    <div>
+                        <span class="kicker"><i class="fas fa-sliders"></i> Dashboard Controls</span>
+                        <h3>Filter academic performance and reporting scope</h3>
+                        <p>Adjust the department and academic year before generating reports or reviewing performance tables.</p>
+                    </div>
+                    <div class="toolbar-status" id="toolbarStatus"><i class="fas fa-filter-circle-xmark"></i> All departments in current view</div>
+                </div>
+                <div class="filter-bar">
+                    <div class="field-group">
+                        <label for="deptStatFilter">Department</label>
+                        <select class="toolbar-select" id="deptStatFilter" onchange="filterDepartment()">
+                            <option value="all">All Departments</option>
+                            <option value="IT">IT Department</option>
+                            <option value="MET">MET Department</option>
+                            <option value="TCM">TCM Department</option>
+                            <option value="ESM">ESM Department</option>
+                            <option value="NAME">NAME Department</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label for="yearFilter">Academic Year</label>
+                        <select class="toolbar-select" id="yearFilter" onchange="filterByYear()">
+                            <option value="2024">Academic Year: 2023-2024</option>
+                            <option value="2023">Academic Year: 2022-2023</option>
+                            <option value="2022">Academic Year: 2021-2022</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label>Report Action</label>
+                        <button class="btn btn-primary" type="button" onclick="showModal('generateReportModal')"><i class="fas fa-chart-line"></i> Generate Report</button>
+                    </div>
+                    <div class="field-group">
+                        <label>Data Action</label>
+                        <button class="btn btn-outline" type="button" onclick="exportData()"><i class="fas fa-download"></i> Export Data</button>
+                    </div>
+                    <div class="field-group">
+                        <label>Quick Access</label>
+                        <button class="btn btn-outline" type="button" onclick="window.location.href='../admin/reports.html'"><i class="fas fa-chart-bar"></i> Open Reports</button>
+                    </div>
+                    <div class="field-group">
+                        <label>Inventory</label>
+                        <button class="btn btn-outline" type="button" onclick="window.location.href='../admin/projects.html'"><i class="fas fa-folder-open"></i> Project Inventory</button>
+                    </div>
+                </div>
+            </section>
+
+            <div class="section-stack">
+                <section class="panel-card">
+                    <div class="panel-head">
+                        <div>
+                            <span class="kicker"><i class="fas fa-chart-column"></i> Department Performance</span>
+                            <h3>Department Performance Overview</h3>
+                            <p>Compare project throughput, adviser coverage, student load, and success rate by department.</p>
+                        </div>
+                        <div class="status-badge status-approved" id="deptCount">5 Departments</div>
+                    </div>
+                    <div class="table-scroll">
+                        <table id="deptTable">
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Total Projects</th>
+                                    <th>Completed</th>
+                                    <th>In Progress</th>
+                                    <th>Students Enrolled</th>
+                                    <th>Advisers</th>
+                                    <th>Success Rate</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="deptTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="panel-card">
+                    <div class="panel-head">
+                        <div>
+                            <span class="kicker"><i class="fas fa-box-archive"></i> Recent Activity</span>
+                            <h3>Recent Projects</h3>
+                            <p>Review the latest project submissions entering the institutional pipeline.</p>
+                        </div>
+                        <button class="btn btn-outline small" type="button" onclick="window.location.href='../admin/projects.html'">View All <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                    <div class="table-scroll">
+                        <table id="projectsTable">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Adviser</th>
+                                    <th>Submission Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="projectsTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="health-section">
+                    <div class="panel-head">
+                        <div>
+                            <span class="kicker"><i class="fas fa-shield-heart"></i> System Readiness</span>
+                            <h3>System Health and Maintenance</h3>
+                            <p>Operational checks for uptime, storage, and current user activity across the portal.</p>
+                        </div>
+                    </div>
+                    <div class="health-grid">
+                        <article class="health-card">
+                            <h3><i class="fas fa-heart-pulse"></i> System Health</h3>
+                            <div class="health-status"><i class="fas fa-check-circle" style="color: var(--success);"></i> All Systems Operational</div>
+                            <div class="metric-divider"></div>
+                            <div class="health-detail">Last Backup: Today at 2:00 AM</div>
+                            <div class="health-detail">Uptime: 99.98%</div>
+                            <div class="health-detail">Response Time: 245ms</div>
+                        </article>
+                        <article class="health-card">
+                            <h3><i class="fas fa-database"></i> Storage Usage</h3>
+                            <div class="health-status">13.4 GB / 20 GB</div>
+                            <div class="metric-divider"></div>
+                            <div class="progress-container" style="max-width:none;width:100%;height:.65rem;margin-top:.2rem"><div class="progress-fill" style="width:67%"></div></div>
+                            <div class="health-detail" style="margin-top:.6rem">67% used - 6.6 GB available</div>
+                            <div class="health-detail">Last cleanup: 3 days ago</div>
+                        </article>
+                        <article class="health-card">
+                            <h3><i class="fas fa-users-viewfinder"></i> Active Sessions</h3>
+                            <div class="health-status" id="activeSessions">48</div>
+                            <div class="metric-divider"></div>
+                            <div class="health-detail">Users currently online</div>
+                            <div class="health-detail">Peak today: 62 users</div>
+                        </article>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div id="generateReportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h3><i class="fas fa-chart-line"></i> Generate Department Report</h3>
+                    <p>Prepare a department-focused output for academic monitoring, transfer tracking, or accreditation review.</p>
+                </div>
+                <button class="close-modal" type="button" aria-label="Close modal" onclick="closeModal('generateReportModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="reportDept">Department</label>
+                    <select id="reportDept">
+                        <option value="all">All Departments</option>
+                        <option value="IT">IT Department</option>
+                        <option value="MET">MET Department</option>
+                        <option value="TCM">TCM Department</option>
+                        <option value="ESM">ESM Department</option>
+                        <option value="NAME">NAME Department</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="reportType">Report Type</label>
+                    <select id="reportType">
+                        <option value="summary">Project Summary</option>
+                        <option value="performance">Student Performance</option>
+                        <option value="transfer">Technology Transfer</option>
+                        <option value="accreditation">Accreditation Report</option>
+                        <option value="comprehensive">Comprehensive Report</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="reportMonth">Date Range</label>
+                    <input type="month" id="reportMonth" value="2024-02">
+                </div>
+                <div class="form-group">
+                    <label for="reportFormat">Format</label>
+                    <select id="reportFormat">
+                        <option value="pdf">PDF Document</option>
+                        <option value="excel">Excel Spreadsheet</option>
+                        <option value="csv">CSV File</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0">
+                    <label class="checkbox">
+                        <input type="checkbox" id="emailReport">
+                        <span>Email report when ready</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" type="button" onclick="closeModal('generateReportModal')">Cancel</button>
+                <button class="btn btn-primary" type="button" onclick="generateReport()">Generate Report</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        let departments = [
+            { id: "IT", name: "IT", totalProjects: 42, completed: 18, inProgress: 24, students: 245, advisers: 8, successRate: 86 },
+            { id: "MET", name: "MET", totalProjects: 28, completed: 10, inProgress: 18, students: 156, advisers: 6, successRate: 78 },
+            { id: "TCM", name: "TCM", totalProjects: 19, completed: 7, inProgress: 12, students: 98, advisers: 4, successRate: 82 },
+            { id: "ESM", name: "ESM", totalProjects: 35, completed: 12, inProgress: 23, students: 187, advisers: 7, successRate: 74 },
+            { id: "NAME", name: "NAME", totalProjects: 32, completed: 11, inProgress: 21, students: 142, advisers: 5, successRate: 79 }
+        ];
+
+        let recentProjects = [
+            { title: "AI-Powered Learning Platform", dept: "IT", status: "approved", statusLabel: "Approved", statusClass: "status-approved", adviser: "Dr. Cruz", date: "Jan 15, 2024" },
+            { title: "Smart Irrigation System", dept: "MET", status: "pending", statusLabel: "Pending", statusClass: "status-pending", adviser: "Prof. Ramos", date: "Jan 20, 2024" },
+            { title: "Herbal Medicine Database", dept: "TCM", status: "revise", statusLabel: "Revise", statusClass: "status-revise", adviser: "Dr. Reyes", date: "Jan 25, 2024" },
+            { title: "Waste-to-Energy Converter", dept: "ESM", status: "approved", statusLabel: "Approved", statusClass: "status-approved", adviser: "Dr. Santos", date: "Jan 28, 2024" },
+            { title: "Marine Navigation System", dept: "NAME", status: "pending", statusLabel: "Pending", statusClass: "status-pending", adviser: "Prof. Lopez", date: "Feb 1, 2024" }
+        ];
+
+        document.addEventListener("DOMContentLoaded", function () {
+            renderDepartmentTable();
+            renderProjectsTable();
+            updateStats();
+            updateDashboardFocus();
+            syncMobileSidebar();
+        });
+
+        function renderDepartmentTable() {
+            const deptFilter = document.getElementById("deptStatFilter")?.value || "all";
+            const filtered = departments.filter((department) => deptFilter === "all" || department.name === deptFilter);
+            const tbody = document.getElementById("deptTableBody");
+            if (!tbody) return;
+            tbody.innerHTML = filtered.map((dept) => `
+                <tr>
+                    <td><span class="dept-badge">${escapeHtml(dept.name)}</span></td>
+                    <td><span class="table-title">${dept.totalProjects}</span><span class="table-subtitle">Registered capstone records</span></td>
+                    <td>${dept.completed}</td>
+                    <td>${dept.inProgress}</td>
+                    <td>${dept.students}</td>
+                    <td>${dept.advisers}</td>
+                    <td><div class="progress-cluster"><div class="progress-container"><div class="progress-fill" style="width:${dept.successRate}%"></div></div><strong style="color:var(--text);font-size:.86rem">${dept.successRate}%</strong></div></td>
+                    <td><button class="btn btn-outline small" type="button" onclick='viewDepartmentDetails(${JSON.stringify(dept.name)})'><i class="fas fa-eye"></i> Details</button></td>
+                </tr>
+            `).join("");
+            document.getElementById("deptCount").textContent = `${filtered.length} ${filtered.length === 1 ? "Department" : "Departments"}`;
+        }
+
+        function renderProjectsTable() {
+            const tbody = document.getElementById("projectsTableBody");
+            if (!tbody) return;
+            tbody.innerHTML = recentProjects.map((project) => `
+                <tr>
+                    <td><span class="table-title">${escapeHtml(project.title)}</span><span class="table-subtitle">Institutional routing in progress</span></td>
+                    <td><span class="dept-badge">${escapeHtml(project.dept)}</span></td>
+                    <td><span class="status-badge ${project.statusClass}">${escapeHtml(project.statusLabel)}</span></td>
+                    <td>${escapeHtml(project.adviser)}</td>
+                    <td>${escapeHtml(project.date)}</td>
+                    <td><button class="btn btn-outline small" type="button" onclick='viewProjectDetails(${JSON.stringify(project.title)})'><i class="fas fa-arrow-up-right-from-square"></i> Open</button></td>
+                </tr>
+            `).join("");
+        }
+
+        function updateStats() {
+            const totalUsers = departments.reduce((sum, department) => sum + department.students + department.advisers, 0);
+            const activeProjects = departments.reduce((sum, department) => sum + department.inProgress, 0);
+            const pendingApprovals = recentProjects.filter((project) => project.status === "pending").length;
+            document.getElementById("totalUsers").textContent = totalUsers.toLocaleString();
+            document.getElementById("activeProjects").textContent = activeProjects;
+            document.getElementById("pendingApprovals").textContent = pendingApprovals;
+            document.getElementById("heroPendingQueue").textContent = pendingApprovals;
+            document.getElementById("activeSessions").textContent = Math.floor(Math.random() * 30) + 40;
+        }
+
+        function updateDashboardFocus() {
+            const deptSelect = document.getElementById("deptStatFilter");
+            const yearSelect = document.getElementById("yearFilter");
+            const departmentValue = deptSelect?.value || "all";
+            const departmentLabel = deptSelect?.options[deptSelect.selectedIndex]?.text || "All Departments";
+            const yearLabel = yearSelect?.options[yearSelect.selectedIndex]?.text || "Academic Year: 2023-2024";
+            document.getElementById("toolbarStatus").innerHTML = departmentValue === "all"
+                ? `<i class="fas fa-filter-circle-xmark"></i> ${escapeHtml(departmentLabel)} in current view`
+                : `<i class="fas fa-filter"></i> Focused on ${escapeHtml(departmentLabel)}`;
+            document.getElementById("heroAcademicYear").textContent = yearLabel;
+            document.getElementById("heroDepartmentScope").textContent = departmentLabel;
+        }
+
+        function filterDepartment() { renderDepartmentTable(); updateDashboardFocus(); }
+        function filterByYear() { updateDashboardFocus(); showToast(`Filtering data for Academic Year ${document.getElementById("yearFilter")?.value}`, "info"); }
+        function viewDepartmentDetails(deptName) { showToast(`Viewing details for ${deptName} Department`, "info"); }
+        function viewProjectDetails(projectTitle) { showToast(`Opening project: ${projectTitle}`, "info"); }
+
+        function generateReport() {
+            const reportTypeSelect = document.getElementById("reportType");
+            const deptSelect = document.getElementById("reportDept");
+            const formatSelect = document.getElementById("reportFormat");
+            const emailReport = document.getElementById("emailReport")?.checked;
+            const reportType = reportTypeSelect?.options[reportTypeSelect.selectedIndex]?.text || "Project Summary";
+            const dept = deptSelect?.options[deptSelect.selectedIndex]?.text || "All Departments";
+            const format = formatSelect?.value?.toUpperCase() || "PDF";
+            showToast(`Generating ${reportType} for ${dept} in ${format} format...`, "info");
+            setTimeout(() => {
+                showToast(`Report generated successfully!${emailReport ? " A copy will be emailed to you." : " Download will start shortly."}`, "success");
+                closeModal("generateReportModal");
+                const link = document.createElement("a");
+                link.download = `admin_report_${new Date().toISOString().slice(0, 10)}.${format.toLowerCase()}`;
+                link.href = "#";
+                link.click();
+            }, 2000);
+        }
+
+        function exportData() {
+            const deptFilter = document.getElementById("deptStatFilter")?.value || "all";
+            const filtered = departments.filter((department) => deptFilter === "all" || department.name === deptFilter);
+            const csvData = [["Department", "Total Projects", "Completed", "In Progress", "Students", "Advisers", "Success Rate"]];
+            filtered.forEach((department) => csvData.push([department.name, department.totalProjects, department.completed, department.inProgress, department.students, department.advisers, `${department.successRate}%`]));
+            const csvContent = csvData.map((row) => row.join(",")).join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv" });
+            const url = URL.createObjectURL(blob);
+            const anchor = document.createElement("a");
+            anchor.href = url;
+            anchor.download = `admin_dashboard_export_${new Date().toISOString().slice(0, 10)}.csv`;
+            anchor.click();
+            URL.revokeObjectURL(url);
+            showToast("Data exported successfully", "success");
+        }
+
+        function showModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            modal.classList.add("show");
+            document.body.style.overflow = "hidden";
+            if (modalId === "generateReportModal") {
+                const today = new Date();
+                document.getElementById("reportMonth").value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            modal.classList.remove("show");
+            document.body.style.overflow = "";
+        }
+
+        function showToast(message, type = "info") {
+            const toast = document.createElement("div");
+            toast.className = "notification-toast";
+            toast.innerHTML = `<i class="fas ${type === "success" ? "fa-check-circle" : type === "error" ? "fa-exclamation-circle" : "fa-info-circle"}" style="color:${type === "success" ? "#10B981" : type === "error" ? "#EF4444" : "#800000"};font-size:1.08rem"></i><span>${message}</span>`;
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = "0"; toast.style.transform = "translateY(-6px) translateX(16px)"; setTimeout(() => toast.remove(), 220); }, 3000);
+        }
+
+        function escapeHtml(text) { const div = document.createElement("div"); div.textContent = text; return div.innerHTML; }
+        function toggleSidebar(forceState) { const shouldOpen = typeof forceState === "boolean" ? forceState : !document.body.classList.contains("sidebar-open"); document.body.classList.toggle("sidebar-open", shouldOpen); }
+        function syncMobileSidebar() { if (window.innerWidth > 900) document.body.classList.remove("sidebar-open"); }
+
+        window.addEventListener("resize", syncMobileSidebar);
+        window.onclick = function (event) { if (event.target.classList.contains("modal")) { event.target.classList.remove("show"); document.body.style.overflow = ""; } };
+        document.addEventListener("keydown", function (event) { if (event.key === "Escape") { document.querySelectorAll(".modal.show").forEach((modal) => modal.classList.remove("show")); document.body.style.overflow = ""; document.body.classList.remove("sidebar-open"); } });
+        setInterval(() => { const sessionCount = document.getElementById("activeSessions"); if (sessionCount) { const current = parseInt(sessionCount.textContent, 10) || 48; sessionCount.textContent = Math.max(20, current + (Math.random() > 0.7 ? Math.floor(Math.random() * 10) - 5 : 0)); } }, 30000);
+    </script>
+</body>
+</html>

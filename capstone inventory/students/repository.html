@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CapstoneSync | Student Repository</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../students/student-ui.css">
+    <link rel="stylesheet" href="../students/repository.css?v=20260328l">
+</head>
+<body data-student-page="repository">
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Capstone<span>Sync</span></h2>
+                <p>Thesis & Capstone Management</p>
+                <div class="user-badge"><i class="fas fa-graduation-cap"></i> IT Department</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="project.html"><i class="fas fa-folder-open"></i> My Project</a>
+                <a href="progress.html"><i class="fas fa-chart-line"></i> Progress Tracker</a>
+                <a href="submissions.html"><i class="fas fa-upload"></i> Submissions</a>
+                <a href="reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
+                <a href="feedback.html"><i class="fas fa-comment"></i> Feedback</a>
+                <a href="evidence.html"><i class="fas fa-award"></i> Evidence</a>
+                <a href="schedule.html"><i class="fas fa-calendar"></i> Schedule</a>
+                <a href="repository.html" class="active"><i class="fas fa-book-open"></i> Browse Repository</a>
+                <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-nav">
+                <div class="page-title">
+                    <h1 id="pageTitleHeading">Published Studies Repository</h1>
+                    <p id="pageTitleCopy">Search approved capstone records, compare research gaps, and keep a working reading list for your project planning.</p>
+                </div>
+                <div class="user-area">
+                    <div class="notif-icon"><i class="fas fa-bell"></i><span class="badge-icon">2</span></div>
+                    <div class="profile-icon"><i class="fas fa-user-circle fa-2x"></i></div>
+                </div>
+            </div>
+
+            <!-- Default repository workspace -->
+            <div id="repositoryListView">
+            <section class="repository-command-card">
+                <div class="repository-command-head">
+                    <div class="repository-command-copy">
+                        <span class="section-kicker"><i class="fas fa-sliders"></i> Find and Narrow</span>
+                        <h3>Search, filter, and rank published studies</h3>
+                        <p>State is saved locally, so your repository setup stays in place when you return.</p>
+                    </div>
+                    <div class="repository-result-metrics repository-result-metrics--status">
+                        <span class="repository-result-metric"><i class="fas fa-lock"></i> Published only</span>
+                        <span class="repository-result-metric"><i class="fas fa-floppy-disk"></i> Filters persist</span>
+                    </div>
+                </div>
+
+                <div class="repository-command-grid">
+                    <label class="repository-search">
+                        <i class="fas fa-search"></i>
+                        <input id="searchInput" type="search" placeholder="Search by title, author, adviser, keyword, focus area, or gap">
+                    </label>
+                    <select class="repository-control" id="deptFilter">
+                        <option value="all">All Departments</option>
+                        <option value="IT">IT</option>
+                        <option value="MET">MET</option>
+                        <option value="TCM">TCM</option>
+                        <option value="ESM">ESM</option>
+                        <option value="NAME">NAME</option>
+                    </select>
+                    <select class="repository-control" id="yearFilter">
+                        <option value="all">All Years</option>
+                        <option value="2024">2024</option>
+                        <option value="2023">2023</option>
+                    </select>
+                    <select class="repository-control" id="typeFilter">
+                        <option value="all">All Types</option>
+                        <option value="AI/ML System">AI/ML System</option>
+                        <option value="IoT System">IoT System</option>
+                        <option value="Web-Based System">Web-Based System</option>
+                    </select>
+                    <select class="repository-control" id="sortFilter">
+                        <option value="latest">Sort: Latest</option>
+                        <option value="rating">Sort: Highest Rated</option>
+                        <option value="citations">Sort: Most Cited</option>
+                        <option value="downloads">Sort: Most Downloaded</option>
+                        <option value="title">Sort: Title A-Z</option>
+                    </select>
+                </div>
+
+                <div class="repository-toolbar-stack">
+                    <div class="repository-toggle-group">
+                        <button class="repository-toggle-btn" id="savedOnlyBtn" type="button"><i class="fas fa-bookmark"></i> Saved Only</button>
+                        <button class="repository-toggle-btn is-active" id="cardViewBtn" type="button"><i class="fas fa-grid-2"></i> Card View</button>
+                        <button class="repository-toggle-btn" id="tableViewBtn" type="button"><i class="fas fa-table"></i> Table View</button>
+                        <button class="repository-toggle-btn" id="resetFiltersBtn" type="button"><i class="fas fa-rotate-left"></i> Clear Filters</button>
+                    </div>
+
+                    <div class="repository-chip-shell">
+                        <div class="repository-chip-section">
+                            <span class="repository-chip-label">Popular Topics</span>
+                            <div class="repository-keywords" id="keywordChips"></div>
+                        </div>
+                        <div class="repository-chip-section repository-chip-section--filters">
+                            <span class="repository-chip-label">Current Setup</span>
+                            <div class="repository-active-filters" id="activeFilterPills"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="repository-result-shell">
+                <div class="repository-result-head">
+                    <div>
+                        <span class="section-kicker"><i class="fas fa-list-check"></i> Results</span>
+                        <h3 id="resultsHeading">Published records ready for review</h3>
+                        <p id="resultsCopy">Use card view for scanning abstracts or table view for tighter comparison.</p>
+                    </div>
+                    <div class="repository-result-metrics" id="resultsMetrics"></div>
+                </div>
+            </section>
+
+            <div id="cardView" class="repository-card-grid"></div>
+
+            <div id="tableView" class="table-container" style="display: none;">
+                <table class="filterable-table">
+                    <thead>
+                        <tr>
+                            <th>Study</th>
+                            <th>Department</th>
+                            <th>Year</th>
+                            <th>Signal</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableViewBody"></tbody>
+                </table>
+            </div>
+
+            <div id="emptyState" class="repository-result-shell empty-state" style="display: none;">
+                <i class="fas fa-search fa-3x" style="color: var(--text-light); margin-bottom: 1rem;"></i>
+                <h3>No repository records matched this setup.</h3>
+                <p>Clear the filters or remove the saved-only mode to widen the result set.</p>
+                <div style="margin-top: 1rem;">
+                    <button class="btn btn-outline" id="emptyResetBtn" type="button">Reset Repository Filters</button>
+                </div>
+            </div>
+            </div>
+
+            <!-- Detail workspace rendered on the same page for a smoother UX -->
+            <div id="repositoryDetailView" class="is-hidden">
+                <div id="recordContent"></div>
+            </div>
+        </main>
+    </div>
+
+    <div id="previewModal" class="modal">
+        <div class="modal-content modal-content--wide">
+            <div class="modal-header">
+                <div class="modal-copy">
+                    <h3 id="previewModalTitle">Study Preview</h3>
+                    <p id="previewModalSubtitle">Quick preview of the published record before opening the full study page.</p>
+                </div>
+                <button class="close-modal" data-close-modal="previewModal">&times;</button>
+            </div>
+            <div class="modal-body preview-modal-body" id="previewModalBody"></div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" data-close-modal="previewModal">Close</button>
+                <a class="btn btn-primary" id="previewOpenRecordBtn" href="repository.html">Open Full Record</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="documentModal" class="modal">
+        <div class="modal-content modal-content--wide">
+            <div class="modal-header">
+                <div class="modal-copy">
+                    <h3 id="documentModalTitle">Document Preview</h3>
+                    <p id="documentModalSubtitle">Previewing a repository document inside the student workspace.</p>
+                </div>
+                <button class="close-modal" data-close-modal="documentModal">&times;</button>
+            </div>
+            <div class="modal-body" id="documentModalBody"></div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" data-close-modal="documentModal">Close</button>
+                <button class="btn btn-primary" id="documentDownloadBtn" type="button">Download Summary</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../students/repository.js?v=20260328j"></script>
+</body>
+</html>
+
+

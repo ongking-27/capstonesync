@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technology Transfer Office Dashboard - CapstoneSync</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Capstone<span>Sync</span></h2>
+                <p>Technology Transfer Office</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="projects.html"><i class="fas fa-rocket"></i> Transferable Projects</a>
+                <a href="matching.html"><i class="fas fa-handshake"></i> Partner Matching</a>
+                <a href="deployment.html"><i class="fas fa-chart-line"></i> Deployment Tracking</a>
+                <a href="documents.html"><i class="fas fa-file-contract"></i> MOA / Documents</a>
+                <a href="impact.html"><i class="fas fa-chart-simple"></i> Impact Monitoring</a>
+                <a href="reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
+                <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-nav">
+                <div class="page-title"><h1>Technology Transfer Office</h1><p>Facilitating Innovation Adoption</p></div>
+                <div class="user-area"><div class="notif-icon"><i class="fas fa-bell"></i><span class="badge-icon">3</span></div></div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card"><h3>Projects Ready for Transfer</h3><h2>12</h2></div>
+                <div class="stat-card"><h3>Active MOAs</h3><h2>8</h2></div>
+                <div class="stat-card"><h3>Partners / Beneficiaries</h3><h2>15</h2></div>
+                <div class="stat-card"><h3>Successful Deployments</h3><h2>23</h2></div>
+            </div>
+            <div class="filter-bar"><select><option>All Departments</option><option>IT</option><option>MET</option><option>TCM</option><option>ESM</option><option>NAME</option></select><button class="btn btn-primary" onclick="showModal('newMOAModal')">+ New MOA</button></div>
+            <div class="table-container"><h3 style="padding:1rem;">Pending Transfer Requests</h3><table><thead><tr><th>Project</th><th>Department</th><th>Partner / Beneficiary</th><th>Request Date</th><th>Status</th><th>Action</th></tr></thead><tbody><tr><td>AI Inventory System</td><td><span class="dept-badge">IT</span></td><td>TechCorp Inc.</td><td>Feb 1, 2024</td><td><span class="status-badge status-pending">Pending MOA</span></td><td><button class="btn btn-primary small">Process</button></td></tr><tr><td>Solar Water Heater</td><td><span class="dept-badge">MET</span></td><td>GreenEnergy PH</td><td>Jan 28, 2024</td><td><span class="status-badge status-pending">Under Review</span></td><td><button class="btn btn-primary small">Review</button></td></tr></tbody></table></div>
+        </main>
+    </div>
+    <script src="assets/js/main.js"></script>
+</body>
+</html>

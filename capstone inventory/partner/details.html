@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Details - Partner / Beneficiary</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Capstone<span>Sync</span></h2>
+                <p>Partner / Beneficiary Portal</p>
+                <div class="user-badge">TechCorp Inc.</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="projects.html"><i class="fas fa-search"></i> Browse Projects</a>
+                <a href="details.html" class="active"><i class="fas fa-info-circle"></i> Project Details</a>
+                <a href="request.html"><i class="fas fa-handshake"></i> Request Adoption</a>
+                <a href="requests.html"><i class="fas fa-list"></i> My Requests</a>
+                <a href="implementations.html"><i class="fas fa-microchip"></i> Active Implementations</a>
+                <a href="feedback.html"><i class="fas fa-comment"></i> Feedback & Reports</a>
+                <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-nav">
+                <div class="page-title">
+                    <h1>Project Details</h1>
+                    <p>Comprehensive information about available technologies</p>
+                </div>
+                <div class="user-area">
+                    <div class="notif-icon"><i class="fas fa-bell"></i><span class="badge-icon">2</span></div>
+                    <div class="profile-icon"><i class="fas fa-building fa-2x"></i></div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card" style="grid-column: span 2;">
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div>
+                            <h2>AI-Powered Inventory Management System</h2>
+                            <span class="dept-badge">IT Department</span>
+                            <span class="status-badge status-approved" style="margin-left: 0.5rem;">TRL 8 - Ready for Deployment</span>
+                        </div>
+                        <button class="btn btn-primary" onclick="location.href='request.html'">Request Adoption</button>
+                    </div>
+                    <div class="progress-container mt-3"><div class="progress-fill" style="width:95%"></div></div>
+                    <p>Technology Readiness: 95% - System complete and field-tested</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3><i class="fas fa-info-circle"></i> Project Overview</h3>
+                    <p><strong>Project Code:</strong> CAP-IT-2024-001</p>
+                    <p><strong>Developers:</strong> Maria Santos, John Reyes, Anna Cruz</p>
+                    <p><strong>Adviser:</strong> Dr. Ricardo Cruz</p>
+                    <p><strong>Development Period:</strong> August 2023 - January 2024</p>
+                    <p><strong>Status:</strong> Completed, Ready for Commercialization</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-chart-line"></i> Technology Specifications</h3>
+                    <p><strong>Platform:</strong> Web-based, Mobile Responsive</p>
+                    <p><strong>Technologies:</strong> Python, Django, React, PostgreSQL</p>
+                    <p><strong>AI/ML Models:</strong> LSTM, Random Forest, Prophet</p>
+                    <p><strong>API Integration:</strong> RESTful APIs, WebSocket for real-time</p>
+                    <p><strong>Deployment:</strong> Cloud-ready (AWS/Azure)</p>
+                </div>
+            </div>
+
+            <div class="table-container" style="margin-bottom: 1.5rem;">
+                <div style="padding: 1.5rem;">
+                    <h3>Project Abstract</h3>
+                    <p>The AI-Powered Inventory Management System utilizes advanced machine learning algorithms to predict demand, optimize stock levels, and automate reordering processes. The system features real-time inventory tracking, predictive analytics for demand forecasting, and intelligent supplier recommendations. Initial testing in retail environments showed a 40% reduction in stockouts and a 25% decrease in excess inventory costs.</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3><i class="fas fa-chart-bar"></i> Performance Metrics</h3>
+                    <p><strong>Accuracy Rate:</strong> 94.5% in demand prediction</p>
+                    <p><strong>Response Time:</strong> &lt; 200ms for real-time queries</p>
+                    <p><strong>User Adoption:</strong> Tested with 50+ users</p>
+                    <p><strong>Cost Savings:</strong> Estimated 30% reduction in inventory costs</p>
+                    <div class="progress-container mt-2"><div class="progress-fill" style="width:94%"></div></div>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-users"></i> Target Industries</h3>
+                    <p>✓ Retail & E-commerce</p>
+                    <p>✓ Manufacturing & Supply Chain</p>
+                    <p>✓ Warehouse & Logistics</p>
+                    <p>✓ Pharmaceutical & Healthcare</p>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div style="padding: 1rem;"><h3>Implementation Requirements</h3></div>
+                <table>
+                    <thead>
+                        <tr><th>Requirement</th><th>Description</th><th>Timeline</th> </thead>
+                    <tbody>
+                        <tr><td>Hardware Requirements</td><td>Standard server or cloud instance (4GB RAM minimum)</td><td>1-2 weeks</td></tr>
+                        <tr><td>Integration</td><td>API integration with existing ERP/POS systems</td><td>2-3 weeks</td></tr>
+                        <tr><td>Training</td><td>User training for the research head office and staff</td><td>1 week</td></tr>
+                        <tr><td>Support</td><td>Technical support available from development team</td><td>Ongoing</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="filter-bar" style="margin-top: 1.5rem; justify-content: space-between;">
+                <div>
+                    <button class="btn btn-primary" onclick="location.href='request.html'"><i class="fas fa-handshake"></i> Request Adoption</button>
+                    <button class="btn btn-outline" onclick="showModal('contactModal')"><i class="fas fa-envelope"></i> Contact Developer Team</button>
+                </div>
+                <div>
+                    <button class="btn btn-outline" onclick="showModal('downloadBrochureModal')"><i class="fas fa-download"></i> Download Brochure</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="contactModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Contact Development Team</h3><button class="close-modal">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label>Your Name</label><input value="TechCorp Inc."></div>
+                <div class="form-group"><label>Email</label><input value="contact@techcorp.com"></div>
+                <div class="form-group"><label>Subject</label><input value="Inquiry about AI Inventory System"></div>
+                <div class="form-group"><label>Message</label><textarea rows="5">We are interested in adopting this technology. Please provide more information about implementation and pricing.</textarea></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">Send Message</button><button class="btn btn-outline cancel-modal">Cancel</button></div>
+        </div>
+    </div>
+
+    <div id="downloadBrochureModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Download Information Package</h3><button class="close-modal">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label>Select Format</label><select><option>PDF Brochure</option><option>Technical Specification Sheet</option><option>Case Study Document</option><option>Full Documentation Package</option></select></div>
+                <div class="form-group"><label class="checkbox"><input type="checkbox"> Also send to my email</label></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">Download</button><button class="btn btn-outline cancel-modal">Cancel</button></div>
+        </div>
+    </div>
+    <script src="assets/js/main.js"></script>
+</body>
+</html>

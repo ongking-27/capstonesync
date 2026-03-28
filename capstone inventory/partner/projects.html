@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Projects - Partner / Beneficiary</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header"><h2>Capstone<span>Sync</span></h2><p>Partner / Beneficiary Portal</p><div class="user-badge">TechCorp Inc.</div></div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="projects.html" class="active"><i class="fas fa-search"></i> Browse Projects</a>
+                <a href="details.html"><i class="fas fa-info-circle"></i> Project Details</a>
+                <a href="request.html"><i class="fas fa-handshake"></i> Request Adoption</a>
+                <a href="requests.html"><i class="fas fa-list"></i> My Requests</a>
+                <a href="implementations.html"><i class="fas fa-microchip"></i> Active Implementations</a>
+                <a href="feedback.html"><i class="fas fa-comment"></i> Feedback & Reports</a>
+                <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-nav"><div class="page-title"><h1>Browse Available Technologies</h1><p>Discover innovative solutions ready for industry adoption</p></div></div>
+
+            <div class="filter-bar">
+                <select id="deptBrowseFilter"><option>All Departments</option><option>IT</option><option>MET</option><option>TCM</option><option>ESM</option><option>NAME</option></select>
+                <select><option>Sort by: Latest</option><option>Most Popular</option><option>Highest Impact</option><option>Technology Readiness</option></select>
+                <input type="text" placeholder="Search by keyword, technology, or application...">
+            </div>
+
+            <div class="features-grid" style="grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); margin-bottom: 2rem;">
+                <div class="feature-card">
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <i class="fas fa-brain" style="font-size: 2rem; color: var(--primary);"></i>
+                        <span class="dept-badge">IT</span>
+                    </div>
+                    <h3>AI-Powered Inventory Management System</h3>
+                    <p>Machine learning-based inventory forecasting with real-time analytics. Reduces stockouts by 40% and optimizes supply chain operations.</p>
+                    <div class="progress-container"><div class="progress-fill" style="width:95%"></div></div>
+                    <p><strong>Technology Readiness:</strong> TRL 8 (System complete and qualified)</p>
+                    <p><strong>Impact Rating:</strong> ⭐⭐⭐⭐⭐ (4.8/5)</p>
+                    <p><strong>Developers:</strong> IT Department, 2024</p>
+                    <button class="btn btn-primary" onclick="showModal('requestModal')">Request Adoption</button>
+                    <button class="btn btn-outline">View Details</button>
+                </div>
+
+                <div class="feature-card">
+                    <i class="fas fa-solar-panel" style="font-size: 2rem; color: var(--primary);"></i>
+                    <span class="dept-badge">MET</span>
+                    <h3>Smart Solar Energy Monitor</h3>
+                    <p>IoT-based real-time solar panel efficiency monitoring with predictive maintenance alerts and mobile dashboard.</p>
+                    <div class="progress-container"><div class="progress-fill" style="width:88%"></div></div>
+                    <p><strong>Technology Readiness:</strong> TRL 7 (Prototype demonstration)</p>
+                    <p><strong>Impact Rating:</strong> ⭐⭐⭐⭐ (4.5/5)</p>
+                    <button class="btn btn-primary">Request Adoption</button>
+                </div>
+
+                <div class="feature-card">
+                    <i class="fas fa-leaf" style="font-size: 2rem;"></i>
+                    <span class="dept-badge">ESM</span>
+                    <h3>Sustainable Agriculture IoT System</h3>
+                    <p>Automated irrigation, soil monitoring, and crop prediction system using sensors and AI analytics.</p>
+                    <div class="progress-container"><div class="progress-fill" style="width:92%"></div></div>
+                    <button class="btn btn-primary">Request Adoption</button>
+                </div>
+
+                <div class="feature-card">
+                    <i class="fas fa-water" style="font-size: 2rem;"></i>
+                    <span class="dept-badge">NAME</span>
+                    <h3>Marine Pollution Detection Drone</h3>
+                    <p>Autonomous drone system for detecting and mapping marine pollution using multispectral imaging.</p>
+                    <button class="btn btn-primary">Request Adoption</button>
+                </div>
+            </div>
+
+            <div class="pagination"><button class="active">1</button><button>2</button><button>3</button><button>Next</button></div>
+        </main>
+    </div>
+    <script src="assets/js/main.js"></script>
+</body>
+</html>
